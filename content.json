@@ -437,7 +437,7 @@
       "title": "4-Bit Microprocessor",
       "sub": "A bus-based 4-bit computational unit built from discrete logic",
       "kind": "Digital electronics · CPU design",
-      "desc": "A working 4-bit computational unit, the datapath at the heart of a simple CPU, built from discrete 74HC-series logic on breadboards with no microcontroller. Two operand registers, an adder–subtractor, AND and OR logic and a magnitude comparator share a single 4-bit bus through tri-state drivers, and twelve control lines decide, clock by clock, which module drives the bus and which one loads from it. Results appear in binary on LEDs and in decimal on a 7-segment display. The whole design was simulated in Sebastian Lague's Digital Logic Sim before a wire was placed. Built with Bhavya Prajapati for the Digital Logic Design course (202EC) at Birla Vishvakarma Mahavidyalaya.",
+      "desc": "A working 4-bit computational unit, the datapath at the heart of a simple CPU, built from discrete 74HC-series logic on breadboards with no microcontroller. Two operand registers, an adder–subtractor, AND and OR logic and a magnitude comparator share a single 4-bit bus through tri-state drivers, and twelve control lines decide, clock by clock, which module drives the bus and which one loads from it. Results appear in binary on LEDs and in decimal on a 7-segment display. The whole design was simulated in Sebastian Lague's Digital Logic Sim before a wire was placed. Built for the Digital Logic Design course (202EC) at Birla Vishvakarma Mahavidyalaya.",
       "tech": [
         "Digital logic design",
         "Register-transfer design",
@@ -517,7 +517,7 @@
         {
           "title": "Simulated first",
           "image": 3,
-          "text": "Before placing a wire, we built the full datapath in Sebastian Lague's Digital Logic Sim: the two registers, each with its own display, the tri-state bus buffers, an adder–subtractor, an AND operator, an input selector and a three-digit display showing the bus value. In simulation we stepped through register transfers and ALU operations, confirmed that only one buffer ever drove the bus at a time, and debugged the control combinations. Only once the architecture behaved exactly as planned did we move to hardware."
+          "text": "Before a single wire was placed, the full datapath was built in Sebastian Lague's Digital Logic Sim: the two registers, each with its own display, the tri-state bus buffers, an adder–subtractor, an AND operator, an input selector and a three-digit display showing the bus value. The simulation was used to step through register transfers and ALU operations, confirm that only one buffer ever drove the bus at a time, and debug the control combinations. Hardware work began only once the architecture behaved exactly as planned."
         },
         {
           "title": "Clock",
@@ -527,7 +527,7 @@
         {
           "title": "Input and registers",
           "image": 5,
-          "text": "The input module is a 4-position DIP switch, bits D0 to D3, with pull-down resistors so an open switch reads a clean logic 0. With Input Enable on, the switch value is driven onto the bus, and the Input Invert Enable line inverts it on the way. The operands are held in two 74HC173 4-bit registers, A and B. Each loads from the bus when its Load line is active at the clock edge, can drive its value back onto the bus through its output enable, and shows its contents on a row of LEDs labelled REG-A and REG-B."
+          "text": "The input module is a 4-position DIP switch, bits D0 to D3, with pull-down resistors so an open switch reads a clean logic 0. With Input Enable on, the switch value is driven onto the bus, and the Input Invert Enable line inverts all four input bits on the way. The operands are held in two 74HC173 4-bit registers, A and B. Each loads from the bus when its Load line is active at the clock edge, can drive its value back onto the bus through its output enable, and shows its contents on a row of LEDs labelled REG-A and REG-B."
         },
         {
           "title": "Arithmetic: add and subtract",
@@ -559,7 +559,8 @@
           "image": null,
           "text": "The finished unit adds, subtracts, ANDs and ORs two 4-bit numbers, compares them, and shows every result in binary on LEDs and in decimal on the 7-segment display. The modular layout meant each unit could be tested on its own before it joined the bus. Its limits are a 4-bit data width, control words set by hand rather than stored, and the care needed in timing between setting the switches and pulsing the clock. The next steps follow from those limits: EEPROM or flash memory to hold microcode, a program counter and instruction decoder so the machine sequences itself, an 8-bit datapath, a multiplexed display and a UART link to a computer."
         }
-      ]
+      ],
+      "year": "2025"
     },
     {
       "id": "pmt9zekyv",
