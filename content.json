@@ -507,7 +507,7 @@
         {
           "title": "The brief",
           "image": 1,
-          "text": "The brief, for the Digital Logic Design course (202EC) at Birla Vishvakarma Mahavidyalaya, was to design and build a 4-bit computational unit from logic ICs alone: registers, arithmetic and logic modules, a common data bus and displays, with no microcontroller. The point was to build, at hardware level, the part of a CPU that moves and transforms data, and to make every step of it visible. The unit had to add, subtract, AND and OR two 4-bit numbers, pass every transfer over one shared bus, and show each result in binary and in decimal."
+          "text": "The brief, for the Digital Logic Design course (202EC), was to design and build a 4-bit computational unit from logic ICs alone: registers, arithmetic and logic modules, a common data bus and displays, with no microcontroller. The point was to build, at hardware level, the part of a CPU that moves and transforms data, and to make every step of it visible. The unit had to add, subtract, AND and OR two 4-bit numbers, pass every transfer over one shared bus, and show each result in binary and in decimal."
         },
         {
           "title": "Architecture: one shared bus",
