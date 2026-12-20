@@ -435,30 +435,131 @@
     {
       "id": "cpu",
       "title": "4-Bit Microprocessor",
-      "sub": "Built from discrete logic on breadboards",
+      "sub": "A bus-based 4-bit computational unit built from discrete logic",
       "kind": "Digital electronics · CPU design",
-      "desc": "A fully functional 4-bit microprocessor built entirely from discrete 74-series logic ICs on breadboards. Complete datapath including ALU, registers, instruction register, program counter and shared bus, with a hardwired control unit and a custom instruction set supporting arithmetic, logical, load, store and conditional jump operations.",
+      "desc": "A working 4-bit computational unit, the datapath at the heart of a simple CPU, built from discrete 74HC-series logic on breadboards with no microcontroller. Two operand registers, an adder–subtractor, AND and OR logic and a magnitude comparator share a single 4-bit bus through tri-state drivers, and twelve control lines decide, clock by clock, which module drives the bus and which one loads from it. Results appear in binary on LEDs and in decimal on a 7-segment display. The whole design was simulated in Sebastian Lague's Digital Logic Sim before a wire was placed. Built with Bhavya Prajapati for the Digital Logic Design course (202EC) at Birla Vishvakarma Mahavidyalaya.",
       "tech": [
-        "74-series TTL",
+        "Digital logic design",
+        "Register-transfer design",
+        "Two's-complement arithmetic",
+        "Tri-state bus design",
+        "74HC-series logic",
         "555 timer",
-        "Breadboard prototyping",
-        "Digital Logic Sim"
+        "CD4511 BCD decoder",
+        "Digital Logic Sim (Sebastian Lague)",
+        "Breadboard prototyping"
       ],
       "link": "https://drive.google.com/drive/folders/1dfLMLjH02TEv6RGfnhIRi95xKUdKb2f0?usp=sharing",
       "accent": "#d2b184",
       "form": "lattice",
       "images": [
         {
-          "src": "./assets/img/cpu-mwykz2ei-1.webp",
-          "caption": "The working processor, wired on breadboards from 74-series logic ICs"
+          "src": "./assets/img/cpu-board.webp",
+          "caption": "The finished unit on a breadboard array: ten labelled modules built from 74HC-series logic"
         },
         {
-          "src": "./assets/img/cpu-mwykz7nz-2.webp",
-          "caption": "Datapath simulation: registers, adder–subtractor and bus buffers"
+          "src": "./assets/img/cpu-architecture.webp",
+          "caption": "Architecture: every module meets on one 4-bit bus through tri-state drivers"
+        },
+        {
+          "src": "./assets/img/cpu-simulation.webp",
+          "caption": "The full datapath simulated in Sebastian Lague's Digital Logic Sim before the build"
+        },
+        {
+          "src": "./assets/img/cpu-clock.webp",
+          "caption": "Clock module: a 555 timer in astable mode, with a manual single-step pulse"
+        },
+        {
+          "src": "./assets/img/cpu-input-registers.webp",
+          "caption": "Input switches and the two 74HC173 operand registers, A and B"
+        },
+        {
+          "src": "./assets/img/cpu-add-sub.webp",
+          "caption": "Adder–subtractor: a 74HC283 with XOR gates for two's-complement subtraction"
+        },
+        {
+          "src": "./assets/img/cpu-logic-compare.webp",
+          "caption": "AND/OR logic (74HC08, 74HC32) and the 74HC85 magnitude comparator"
+        },
+        {
+          "src": "./assets/img/cpu-control-lines.webp",
+          "caption": "The twelve control lines, grouped by what they do"
+        },
+        {
+          "src": "./assets/img/cpu-operation.webp",
+          "caption": "Computing A + B as three clocked bus transfers"
+        },
+        {
+          "src": "./assets/img/cpu-display.webp",
+          "caption": "Output: a CD4511 decoder driving a common-cathode 7-segment display"
+        },
+        {
+          "src": "./assets/img/cpu-block-diagram.webp",
+          "caption": "The original hand-drawn block diagram from the project report"
+        },
+        {
+          "src": "./assets/img/cpu-control-unit.webp",
+          "caption": "Control unit: the DIP-switch banks and push-buttons that set each control word"
         }
       ],
       "linkLabel": "Open documentation",
-      "chapters": []
+      "chapters": [
+        {
+          "title": "The brief",
+          "image": 1,
+          "text": "The brief, for the Digital Logic Design course (202EC) at Birla Vishvakarma Mahavidyalaya, was to design and build a 4-bit computational unit from logic ICs alone: registers, arithmetic and logic modules, a common data bus and displays, with no microcontroller. The point was to build, at hardware level, the part of a CPU that moves and transforms data, and to make every step of it visible. The unit had to add, subtract, AND and OR two 4-bit numbers, pass every transfer over one shared bus, and show each result in binary and in decimal."
+        },
+        {
+          "title": "Architecture: one shared bus",
+          "image": 2,
+          "text": "Every module communicates over one common 4-bit bus. The modules that can drive it (the input switches, Register A, Register B, the adder–subtractor, and the AND and OR gates) connect through tri-state outputs, each with its own output-enable line, so exactly one of them drives the bus at any moment. The modules that read from it (Register A, Register B and the output register) each have a load line and latch the bus value on the next clock edge. Registers A and B also feed the arithmetic, logic and comparator modules directly, so their results are always ready and only wait for an output enable. The bus itself is colour-coded jumper wire, with 74HC245 transceivers where modules meet it."
+        },
+        {
+          "title": "Simulated first",
+          "image": 3,
+          "text": "Before placing a wire, we built the full datapath in Sebastian Lague's Digital Logic Sim: the two registers, each with its own display, the tri-state bus buffers, an adder–subtractor, an AND operator, an input selector and a three-digit display showing the bus value. In simulation we stepped through register transfers and ALU operations, confirmed that only one buffer ever drove the bus at a time, and debugged the control combinations. Only once the architecture behaved exactly as planned did we move to hardware."
+        },
+        {
+          "title": "Clock",
+          "image": 4,
+          "text": "A 555 timer in astable mode generates the square-wave clock that synchronises every register load. A potentiometer and capacitor set its frequency, so the machine can run slowly enough to watch each transfer happen. A monostable stage adds a manual single pulse for stepping one transfer at a time, and the Clock Halt line freezes the machine between steps while the next control word is set."
+        },
+        {
+          "title": "Input and registers",
+          "image": 5,
+          "text": "The input module is a 4-position DIP switch, bits D0 to D3, with pull-down resistors so an open switch reads a clean logic 0. With Input Enable on, the switch value is driven onto the bus, and the Input Invert Enable line inverts it on the way. The operands are held in two 74HC173 4-bit registers, A and B. Each loads from the bus when its Load line is active at the clock edge, can drive its value back onto the bus through its output enable, and shows its contents on a row of LEDs labelled REG-A and REG-B."
+        },
+        {
+          "title": "Arithmetic: add and subtract",
+          "image": 6,
+          "text": "Addition is done by a 74HC283 4-bit binary adder that takes A and B directly from the registers. Subtraction reuses the same adder through two's complement: with Subtract Enable on, XOR gates invert every bit of B and 1 is added, so the adder computes A + (NOT B) + 1, which is A − B. One adder therefore serves both operations, and its result reaches the bus only when Adder Output Enable is on."
+        },
+        {
+          "title": "Logic and comparison",
+          "image": 7,
+          "text": "A 74HC08 and a 74HC32 compute the bitwise AND and OR of A and B, each with its own output enable onto the bus. Beside them, a 74HC85 4-bit magnitude comparator compares the two registers; pressing the comparator push-button lights one of three LEDs, A > B, A = B or A < B. The comparator drives LEDs rather than the bus, and its outputs are the natural input for decision-making logic in an extended version."
+        },
+        {
+          "title": "Control signals",
+          "image": 8,
+          "text": "Nothing in the unit acts on its own: every operation is a control word set by hand. The control unit is two DIP-switch banks with twelve switches in total: six output enables (Input, Register A, Register B, Adder, AND and OR), three loads (Load A, Load B and Load Output), two modes (Subtract Enable and Input Invert Enable) and Clock Halt. Two push-buttons sit alongside them: Reset clears the registers, and Comparator Output shows the comparison result. One rule keeps the bus safe: only one output enable may be on at a time."
+        },
+        {
+          "title": "Running an operation",
+          "image": 9,
+          "text": "Computing A + B takes three clocked bus transfers. First, set A on the input switches, turn on Input Enable and Load A, and pulse the clock: Register A now holds A. Second, set B, turn on Input Enable and Load B, and pulse again. The adder has already formed A + B from the two registers, so the third step is Adder Output Enable with Load Output and one more pulse, which latches the result into the output register. Subtraction is the same sequence with Subtract Enable on, and AND or OR use their own output enable in the third step."
+        },
+        {
+          "title": "Output and display",
+          "image": 10,
+          "text": "The output register drives a CD4511 BCD-to-7-segment decoder, which turns the 4-bit binary result into the segment pattern for a single common-cathode 7-segment display. LEDs on the bus lines show the same data in binary, so every transfer can be followed in real time, not only the final answer."
+        },
+        {
+          "title": "Results and next steps",
+          "image": null,
+          "text": "The finished unit adds, subtracts, ANDs and ORs two 4-bit numbers, compares them, and shows every result in binary on LEDs and in decimal on the 7-segment display. The modular layout meant each unit could be tested on its own before it joined the bus. Its limits are a 4-bit data width, control words set by hand rather than stored, and the care needed in timing between setting the switches and pulsing the clock. The next steps follow from those limits: EEPROM or flash memory to hold microcode, a program counter and instruction decoder so the machine sequences itself, an 8-bit datapath, a multiplexed display and a UART link to a computer."
+        }
+      ]
     },
     {
       "id": "pmt9zekyv",
