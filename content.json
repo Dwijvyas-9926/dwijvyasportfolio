@@ -437,7 +437,7 @@
       "title": "4-Bit Microprocessor",
       "sub": "A bus-based 4-bit computational unit built from discrete logic",
       "kind": "Digital electronics · CPU design",
-      "desc": "A working 4-bit computational unit, the datapath at the heart of a simple CPU, built from discrete 74HC-series logic on breadboards with no microcontroller. Two operand registers, an adder–subtractor, AND and OR logic and a magnitude comparator share a single 4-bit bus through tri-state drivers, and twelve control lines decide, clock by clock, which module drives the bus and which one loads from it. Results appear in binary on LEDs and in decimal on a 7-segment display. The whole design was simulated in Sebastian Lague's Digital Logic Sim before a wire was placed. Built for the Digital Logic Design course (202EC) at Birla Vishvakarma Mahavidyalaya.",
+      "desc": "A working 4-bit computational unit, the datapath at the heart of a simple CPU, built from discrete 74HC-series logic on breadboards with no microcontroller. Two operand registers, an adder–subtractor, AND and OR logic and a magnitude comparator share a single 4-bit bus through tri-state drivers, and twelve control lines decide, clock by clock, which module drives the bus and which one loads from it. Results appear in binary on LEDs and in decimal on a 7-segment display. The whole design was simulated in Sebastian Lague's Digital Logic Sim before a wire was placed. Built for the Digital Logic Design course (202EC).",
       "tech": [
         "Digital logic design",
         "Register-transfer design",
