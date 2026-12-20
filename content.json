@@ -619,11 +619,11 @@
         },
         {
           "src": "./assets/img/doseguard-report.webp",
-          "caption": "The generated PDF report: the full prescription, the method comparison and the suggestions"
+          "caption": "Two generated reports: grains for insect disinfestation in Vadodara, and fresh red meat for pathogen reduction in New Delhi"
         },
         {
           "src": "./assets/img/doseguard-economics.webp",
-          "caption": "Most effective against most economical: the method comparison from the generated report"
+          "caption": "Most effective against most economical, with the costs from both reports"
         },
         {
           "src": "./assets/img/doseguard-assistant.webp",
@@ -684,12 +684,12 @@
         {
           "title": "The generated report",
           "image": 9,
-          "text": "With one click, DoseGuard generates a full, descriptive PDF prescription of the whole analysis. It records the product, the purpose of treatment, the destination and the recommended source, then the target absorbed dose with its permitted window, the dosimetry system, the estimated dose uniformity ratio with the density and path length behind it, the expected shelf life against the untreated baseline and the quality score. It closes with suggestions to improve productivity and shelf life, such as reducing the stack thickness or adding an opposed pass, and with every standard cited (IAEA TRS-481 and TRS-409, Codex CXS 106-1983, ASTM F1355 and F1356, ISO 11137 and FDA 21 CFR 179.26), so a regulator can trace any figure back to its source."
+          "text": "With one click, DoseGuard generates a full, descriptive PDF prescription of the whole analysis. It records the product, the purpose of treatment, the destination and the recommended source, compares the most effective and the most economical processing methods, and then gives the target absorbed dose with its permitted window, the dosimetry system, the estimated dose uniformity ratio with the density and path length behind it, the expected shelf life against the untreated baseline and the quality score. It closes with suggestions tailored to the case and with every standard cited (IAEA TRS-481 and TRS-409, Codex CXS 106-1983, ASTM F1355 and F1356, ISO 11137 and FDA 21 CFR 179.26), so a regulator can trace any figure back to its source. For grains, pulses and flour treated for insect disinfestation in Vadodara, for example, the report prescribes Co-60 gamma at 0.44 kGy within a 0.2–0.75 kGy window, alanine/EPR reference dosimetry with radiochromic film for routine checks, a DUR of 1.11, a shelf life of 2.9 years against about 2.2 untreated and a quality score of 89. It then suggests switching from air to vacuum or modified-atmosphere packaging, and lowering the dose to cut cost and conveyor dwell time while keeping a margin above the minimum."
         },
         {
           "title": "Most effective and most economical",
           "image": 10,
-          "text": "At the centre of the report, DoseGuard compares processing methods and gives two answers: the most effective method for the product and the most economical one, each with an estimated cost per kilogram and the reasoning behind it. For the red-meat example, Co-60 gamma is the most effective at about $0.081 per kg: it runs 24/7 unattended, is the only mature choice for palletised or very dense loads and has near-zero energy cost, at the price of a high upfront source and shielding cost and a source that decays whether it is used or not. X-ray at 5 MeV or below is the most economical at about $0.067 per kg, 17% less, with gamma-like penetration, a tunable dose and no radioisotope to ship or replenish, though converting only 5–8% of beam power to X-rays makes electricity the limiting cost at scale. When only one method is viable, the report names just that one. The costs are toll-processing planning estimates from Kunstadt (2001) and USDA-ERS analysis, not a quotation."
+          "text": "Every report compares processing methods and gives two answers: the most effective method for the product and the most economical one, each with an estimated cost per kilogram and the reasoning behind it. In both example reports, Co-60 gamma is the most effective: it runs 24/7 unattended, is the only mature choice for palletised or very dense loads and has near-zero energy cost, at the price of a high upfront source and shielding cost and a source that decays whether it is used or not. X-ray at 5 MeV or below is the most economical, with gamma-like penetration, a tunable dose and no radioisotope to ship or replenish, though converting only 5–8% of beam power to X-rays makes electricity the limiting cost at scale. The figures follow the product: about $0.066 against $0.054 per kg for grains, and $0.081 against $0.067 for fresh red meat, so X-ray comes out 17–18% cheaper in both. When only one method is viable, the report names just that one. The costs are toll-processing planning estimates from Kunstadt (2001) and USDA-ERS analysis, not a quotation."
         },
         {
           "title": "Ask DoseGuard",
