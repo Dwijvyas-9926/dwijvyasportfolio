@@ -567,7 +567,7 @@
       "title": "DoseGuard",
       "sub": "Standards-grounded decision engine for food gamma irradiation",
       "kind": "Decision support · Nuclear science · Web app",
-      "desc": "DoseGuard is a decision-support tool for food gamma irradiation. Describe a product, its packaging, where it is going and the facility that will treat it, and DoseGuard builds a complete irradiation prescription: the radiation source, the target dose within its legal window, the dose uniformity ratio, the dosimetry method, the expected shelf life and a quality score, all recomputed live as the inputs change. Every figure is either taken from a published standard (IAEA, Codex, ISO/ASTM, FDA) or clearly labelled as a modelled estimate, and the result downloads as an auditable PDF report. Built as team lead for HackAtom at the Ural Federal University Summer University 2026 in Ekaterinburg.",
+      "desc": "DoseGuard is a decision-support tool for food gamma irradiation. Describe a product, its packaging, where it is going and the facility that will treat it, and DoseGuard builds a complete irradiation prescription: the radiation source, the target dose within its legal window, the dose uniformity ratio, the dosimetry method, the expected shelf life and a quality score, all recomputed live as the inputs change. Every figure is either taken from a published standard (IAEA, Codex, ISO/ASTM, FDA) or clearly labelled as a modelled estimate, and one click generates a full, auditable PDF report that names both the most effective and the most economical way to treat the product. Built as team lead for HackAtom at the Ural Federal University Summer University 2026 in Ekaterinburg.",
       "tech": [
         "React",
         "TypeScript",
@@ -619,7 +619,11 @@
         },
         {
           "src": "./assets/img/doseguard-report.webp",
-          "caption": "The PDF prescription report, with its cost comparison and suggestions"
+          "caption": "The generated PDF report: the full prescription, the method comparison and the suggestions"
+        },
+        {
+          "src": "./assets/img/doseguard-economics.webp",
+          "caption": "Most effective against most economical: the method comparison from the generated report"
         },
         {
           "src": "./assets/img/doseguard-assistant.webp",
@@ -639,7 +643,7 @@
         },
         {
           "title": "The brief",
-          "image": 11,
+          "image": 12,
           "text": "DoseGuard was my team's entry to HackAtom at the Ural Federal University Summer University 2026 in Ekaterinburg, where I led the team as part of the India delegation. The brief asked for a proposal on developing the nuclear infrastructure needed to carry out an international project in nuclear technology. We framed it around a real case: the Philippine Nuclear Research Institute's gamma irradiation facility, running at capacity and mid-upgrade with IAEA technical cooperation support. Our argument was that a decision-support and training tool, grounded in real standards and honest about what is a hard limit and what is a modelled estimate, is itself part of the Human Resource Development, Radiation Protection and Regulatory Framework infrastructure a country needs to run such a facility safely."
         },
         {
@@ -678,13 +682,18 @@
           "text": "Every number in DoseGuard carries one of two labels. STANDARD values come straight from published tables: dose windows from IAEA TRS-481, Codex CXS 106-1983 and FDA 21 CFR 179.26 (0.05–0.15 kGy for sprout inhibition, 1.5–3 kGy for poultry pathogen reduction, up to the 30 kGy FDA ceiling for spices), and dosimetry systems matched to the dose band from IAEA TRS-409, ISO/ASTM 51204 and ASTM F1355. ESTIMATE values are modelled and cited: the dose uniformity ratio, and shelf life and quality, interpolated between published untreated and irradiated baselines (potatoes from 60 to 180 days at 0.1 kGy, for example) with a Q10 cold-chain factor and a packaging adjustment. A methodology page and a list of primary sources let anyone audit the difference."
         },
         {
-          "title": "The report and the economics",
+          "title": "The generated report",
           "image": 9,
-          "text": "One click turns the prescription into a PDF report: product, purpose, destination, source, target dose with its window, dosimetry, DUR, shelf life and quality, followed by optimisation suggestions and every standard cited. The report also compares processing methods on performance and on cost, using toll-processing cost bands from Kunstadt (2001) and USDA-ERS analysis. In the red-meat example, Co-60 gamma is the best performer at about $0.081 per kg and X-ray at 5 MeV or below the most economical at about $0.067 per kg; when only one method is viable, the report names just that one. The costs are planning estimates, not a quotation."
+          "text": "With one click, DoseGuard generates a full, descriptive PDF prescription of the whole analysis. It records the product, the purpose of treatment, the destination and the recommended source, then the target absorbed dose with its permitted window, the dosimetry system, the estimated dose uniformity ratio with the density and path length behind it, the expected shelf life against the untreated baseline and the quality score. It closes with suggestions to improve productivity and shelf life, such as reducing the stack thickness or adding an opposed pass, and with every standard cited (IAEA TRS-481 and TRS-409, Codex CXS 106-1983, ASTM F1355 and F1356, ISO 11137 and FDA 21 CFR 179.26), so a regulator can trace any figure back to its source."
+        },
+        {
+          "title": "Most effective and most economical",
+          "image": 10,
+          "text": "At the centre of the report, DoseGuard compares processing methods and gives two answers: the most effective method for the product and the most economical one, each with an estimated cost per kilogram and the reasoning behind it. For the red-meat example, Co-60 gamma is the most effective at about $0.081 per kg: it runs 24/7 unattended, is the only mature choice for palletised or very dense loads and has near-zero energy cost, at the price of a high upfront source and shielding cost and a source that decays whether it is used or not. X-ray at 5 MeV or below is the most economical at about $0.067 per kg, 17% less, with gamma-like penetration, a tunable dose and no radioisotope to ship or replenish, though converting only 5–8% of beam power to X-rays makes electricity the limiting cost at scale. When only one method is viable, the report names just that one. The costs are toll-processing planning estimates from Kunstadt (2001) and USDA-ERS analysis, not a quotation."
         },
         {
           "title": "Ask DoseGuard",
-          "image": 10,
+          "image": 11,
           "text": "A grounded in-app assistant answers quick questions about doses, safety, dosimetry and the tool itself, such as whether irradiated food is radioactive or what DUR means. It reads the current state of the console, so asking what dose suits poultry returns the target dose and permitted window for the treatment already selected, rather than a generic answer."
         },
         {
