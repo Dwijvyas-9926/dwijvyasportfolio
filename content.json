@@ -565,33 +565,135 @@
     {
       "id": "pmt9zekyv",
       "title": "DoseGuard",
-      "sub": "Nuclear irradiation decision engine",
-      "kind": "Decision systems · Nuclear science · Data design",
-      "desc": "A standards-grounded decision engine for gamma irradiation, built on 30+ IAEA research papers and cross-referenced against each destination country's own regulatory limits (e.g. FDA 21 CFR 179.26). Generates a downloadable, accurate prescription report with tailored recommendations for your exact product and facility. Built for HackAtom Summer University 2026.",
-      "tech": [],
+      "sub": "Standards-grounded decision engine for food gamma irradiation",
+      "kind": "Decision support · Nuclear science · Web app",
+      "desc": "DoseGuard is a decision-support tool for food gamma irradiation. Describe a product, its packaging, where it is going and the facility that will treat it, and DoseGuard builds a complete irradiation prescription: the radiation source, the target dose within its legal window, the dose uniformity ratio, the dosimetry method, the expected shelf life and a quality score, all recomputed live as the inputs change. Every figure is either taken from a published standard (IAEA, Codex, ISO/ASTM, FDA) or clearly labelled as a modelled estimate, and the result downloads as an auditable PDF report. Built as team lead for HackAtom at the Ural Federal University Summer University 2026 in Ekaterinburg.",
+      "tech": [
+        "React",
+        "TypeScript",
+        "Vite",
+        "Three.js / React Three Fiber",
+        "GSAP",
+        "Lenis",
+        "Tailwind CSS",
+        "jsPDF",
+        "Open-Meteo API",
+        "Radiation physics",
+        "IAEA, Codex and ISO/ASTM standards"
+      ],
       "link": "https://6a57ef8a93ac1568f52c2965--unique-torte-e3e753.netlify.app/",
       "accent": "#c6a077",
       "form": "aerial",
       "images": [
         {
           "src": "./assets/img/pmt9zekyv-1.webp",
-          "caption": "From product to validated dose: the DoseGuard console"
+          "caption": "The DoseGuard landing page, opening on an interactive Co-60 source cube"
         },
         {
-          "src": "./assets/img/pmt9zekyv-2.webp",
-          "caption": "A compliant prescription, with the dose physics behind it"
+          "src": "./assets/img/doseguard-pipeline.webp",
+          "caption": "How DoseGuard turns six inputs into a complete prescription"
         },
         {
-          "src": "./assets/img/pmt9zekyv-3.webp",
-          "caption": "The deliverable: a one-click, auditable PDF prescription report"
+          "src": "./assets/img/doseguard-inputs.webp",
+          "caption": "The six console inputs, from food and purpose to goals"
         },
         {
-          "src": "./assets/img/pmt9zekyv-4.webp",
-          "caption": "HackAtom certificate presentation, URFU Summer University 2026"
+          "src": "./assets/img/doseguard-console.webp",
+          "caption": "The dose console: inputs, live dose field and prescription side by side"
+        },
+        {
+          "src": "./assets/img/doseguard-outputs.webp",
+          "caption": "A compliant prescription for fresh red meat, with its optimisation suggestion"
+        },
+        {
+          "src": "./assets/img/doseguard-uniformity.webp",
+          "caption": "Dose uniformity ratio against product thickness, from the model DoseGuard uses"
+        },
+        {
+          "src": "./assets/img/doseguard-climate.webp",
+          "caption": "Country intelligence: live climate and local context for the destination"
+        },
+        {
+          "src": "./assets/img/doseguard-method.webp",
+          "caption": "Methodology: every figure labelled STANDARD or ESTIMATE, with its primary sources"
+        },
+        {
+          "src": "./assets/img/doseguard-report.webp",
+          "caption": "The PDF prescription report, with its cost comparison and suggestions"
+        },
+        {
+          "src": "./assets/img/doseguard-assistant.webp",
+          "caption": "Ask DoseGuard, the in-app assistant, beside the interactive Co-60 source"
+        },
+        {
+          "src": "./assets/img/doseguard-event.webp",
+          "caption": "Receiving the certificate at the URFU Summer University 2026, Ekaterinburg"
         }
       ],
       "linkLabel": "Open documentation",
-      "chapters": []
+      "chapters": [
+        {
+          "title": "The problem",
+          "image": 1,
+          "text": "Roughly a third of the world's food is lost before it reaches a plate: about 1.3 billion tonnes a year to spoilage, microbes and pests (FAO). Gamma irradiation is one of the most effective answers. More than 60 countries permit it under the Codex general standard (CXS 106-1983), and treatment costs around $0.05 per kilogram, often less than refrigeration. Yet it remains under-used, partly because choosing a dose is hard: it has to reconcile the food and the purpose of treatment, the product's geometry and packaging, the facility's radiation source and the destination country's legal limits."
+        },
+        {
+          "title": "The brief",
+          "image": 11,
+          "text": "DoseGuard was my team's entry to HackAtom at the Ural Federal University Summer University 2026 in Ekaterinburg, where I led the team as part of the India delegation. The brief asked for a proposal on developing the nuclear infrastructure needed to carry out an international project in nuclear technology. We framed it around a real case: the Philippine Nuclear Research Institute's gamma irradiation facility, running at capacity and mid-upgrade with IAEA technical cooperation support. Our argument was that a decision-support and training tool, grounded in real standards and honest about what is a hard limit and what is a modelled estimate, is itself part of the Human Resource Development, Radiation Protection and Regulatory Framework infrastructure a country needs to run such a facility safely."
+        },
+        {
+          "title": "How it works",
+          "image": 2,
+          "text": "DoseGuard turns six inputs into a complete irradiation prescription. The engine looks up the food's legal dose window, adjusts the target within that window for the destination's climate, models how evenly the dose spreads through the product, selects a radiation source and a matching dosimetry system, and estimates shelf life and quality. Six outputs come back, each marked either as a standard taken from a published table or as an estimate from a cited model, and the whole prescription resolves into a one-click PDF report."
+        },
+        {
+          "title": "Six inputs",
+          "image": 3,
+          "text": "The console asks six questions in order. First, the food and the purpose of treatment: sprout inhibition, phytosanitary treatment, pathogen reduction or full sterilisation. Then the product's dimensions, beam-path thickness and density; its packaging material, wall thickness and atmosphere (air, vacuum or modified atmosphere); the destination country, with its live weather and the storage temperature; the facility's radiation source, beam energy and conveyor speed; and finally the goals, which set how far to push shelf life, cost and quality. Every field loads a sensible default as soon as a food is chosen, so a full prescription takes under a minute."
+        },
+        {
+          "title": "The dose console",
+          "image": 4,
+          "text": "Inputs sit on the left and the live prescription on the right, with a cross-section of the dose field between them that shows the minimum dose at the product's core against the maximum at its surface. Change any input and all six outputs recompute instantly, with no page reloads. The tool is a static site with no back end, so it runs anywhere in a browser, and it opens on an interactive WebGL model of a Co-60 source cube that can be dragged to rotate and scrolled to tumble."
+        },
+        {
+          "title": "Six outputs",
+          "image": 5,
+          "text": "The prescription names the recommended radiation source, the target absorbed dose with its permitted window, the estimated dose uniformity ratio (DUR), the dosimetry system, the expected shelf life against an untreated baseline and a food-quality score out of 100. For fresh red meat treated for pathogen reduction in New Delhi, it recommends Co-60 gamma at 3.5 kGy within a 1.5–4.5 kGy window, Harwell Perspex routine dosimetry with alanine/EPR transfer, a DUR of 1.75, about three weeks of shelf life against roughly seven days untreated, and a quality score of 73. Where a result can be improved, it says how: here, reduce the stack thickness, reorient the product to its thinner axis or add a second opposed pass to bring the DUR toward 1.5."
+        },
+        {
+          "title": "The physics of uniformity",
+          "image": 6,
+          "text": "Gamma intensity falls exponentially as it passes through the product, so the core always receives less dose than the surface. For an idealised two-sided pass, the ratio of maximum to minimum dose reduces to DUR = cosh(µd/2), where d is the thickness along the beam and µ = 0.0632·ρ per cm is the Beer–Lambert attenuation coefficient for Co-60's 1.25 MeV mean photon in water-equivalent tissue, the relation IAEA TRS-481 uses to size a facility. The density and thickness entered in the console feed it directly: at 1.05 g/cm³ and 35 cm the ratio is 1.75, and cutting the stack to about 29 cm brings it to 1.5. Real pallets add scatter and geometry, so the DUR is always shown as an estimate pending dose mapping."
+        },
+        {
+          "title": "Climate and country context",
+          "image": 7,
+          "text": "Choosing a destination loads one of 16 country profiles, with live temperature and humidity from Open-Meteo, the country's staple crops and its nuclear context; for India, that means BARC's KRUSHAK irradiation facility and presets for mango, rice and spices. Hot, humid markets carry higher microbial and pest pressure, so DoseGuard raises the recommended dose to match, but only inside the permitted regulatory window, never past it. Staple crops load into the console in one tap."
+        },
+        {
+          "title": "Standards and estimates",
+          "image": 8,
+          "text": "Every number in DoseGuard carries one of two labels. STANDARD values come straight from published tables: dose windows from IAEA TRS-481, Codex CXS 106-1983 and FDA 21 CFR 179.26 (0.05–0.15 kGy for sprout inhibition, 1.5–3 kGy for poultry pathogen reduction, up to the 30 kGy FDA ceiling for spices), and dosimetry systems matched to the dose band from IAEA TRS-409, ISO/ASTM 51204 and ASTM F1355. ESTIMATE values are modelled and cited: the dose uniformity ratio, and shelf life and quality, interpolated between published untreated and irradiated baselines (potatoes from 60 to 180 days at 0.1 kGy, for example) with a Q10 cold-chain factor and a packaging adjustment. A methodology page and a list of primary sources let anyone audit the difference."
+        },
+        {
+          "title": "The report and the economics",
+          "image": 9,
+          "text": "One click turns the prescription into a PDF report: product, purpose, destination, source, target dose with its window, dosimetry, DUR, shelf life and quality, followed by optimisation suggestions and every standard cited. The report also compares processing methods on performance and on cost, using toll-processing cost bands from Kunstadt (2001) and USDA-ERS analysis. In the red-meat example, Co-60 gamma is the best performer at about $0.081 per kg and X-ray at 5 MeV or below the most economical at about $0.067 per kg; when only one method is viable, the report names just that one. The costs are planning estimates, not a quotation."
+        },
+        {
+          "title": "Ask DoseGuard",
+          "image": 10,
+          "text": "A grounded in-app assistant answers quick questions about doses, safety, dosimetry and the tool itself, such as whether irradiated food is radioactive or what DUR means. It reads the current state of the console, so asking what dose suits poultry returns the target dose and permitted window for the treatment already selected, rather than a generic answer."
+        },
+        {
+          "title": "Outcome and limits",
+          "image": null,
+          "text": "I prototyped DoseGuard with my team, then presented and defended it before an international audience at the Summer University. It is deployed as a static site that anyone can open and try. DoseGuard is decision support, not certification: every dose figure is illustrative guidance that requires facility-specific dose mapping under ISO/ASTM 51204, and it is not a substitute for a qualified Radiation Protection Officer."
+        }
+      ],
+      "year": "2026"
     },
     {
       "id": "chatbot",
