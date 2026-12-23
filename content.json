@@ -5,7 +5,7 @@
     "discipline": "Electronics & Communication Engineering",
     "institution": "Birla Vishvakarma Mahavidyalaya",
     "location": "Vadodara, Gujarat, India",
-    "tagline": "I build <strong>hardware and the software that runs it</strong> — rescue drones, a breadboard microprocessor, embedded AI — and take each one from idea to working prototype.",
+    "tagline": "I build hardware and the software that runs it: an autonomous relief drone, a microprocessor wired from logic chips, a flight controller designed from the schematic up.",
     "about1": "I'm an Electronics & Communication Engineering undergraduate at BVM. I design the board, write the firmware and build the software that ties them together — then fly, drive or run the result.",
     "about2": "I'm looking for an internship where this kind of work happens on a real team, with real deadlines.",
     "availability": "Open to internships in embedded systems, robotics and AI-driven hardware",
@@ -194,14 +194,15 @@
           "image": null,
           "text": "A ground station sends commands to a real aircraft, so safety is designed in. Commands go only to ArduCopter and wait for the aircraft to confirm each one; motor tests need a props-off confirmation; a lost link hands over to the aircraft's own failsafe. The MAVLink parser was written from scratch and validates the checksum of every frame. More than 780 unit tests cover the code, and 39 flight tests run against ArduPilot's own simulator on ArduCopter 4.6 and 4.7. AERONEX has been connected to a physical Pixhawk 2.4.8, and release 0.3.7 is available to download."
         }
-      ]
+      ],
+      "status": "Released"
     },
     {
       "id": "avion",
       "title": "AVION",
       "sub": "Autonomous disaster-relief delivery drone",
       "kind": "Robotics · Autonomous UAV · Computer vision",
-      "desc": "An autonomous quadcopter that delivers medikits and food parcels to people cut off by floods and landslides. A Raspberry Pi 4 flies the mission through a Pixhawk autopilot, finds colour-marked drop zones with an Intel RealSense D455 depth camera and releases the parcel with a servo hook. A browser ground station with a live 3D digital twin keeps an operator in command of every drop. In-house carbon-fibre and 3D-printed airframe; presented at the ROBOFEST Gujarat 6.0 Hackathon.",
+      "desc": "An autonomous quadcopter that delivers medikits and food parcels to people cut off by floods and landslides. A Raspberry Pi 4 flies the mission through a Pixhawk autopilot, finds a colour-marked target with an Intel RealSense D455 depth camera, flies to within 1.5 m of it and releases the parcel from a servo hook. A browser ground station with a live 3D digital twin keeps an operator in command of every drop. The airframe is carbon-fibre tube and 3D-printed joints, made in-house. AVION is a team project and reached the finals of the ROBOFEST Gujarat 6.0 Hackathon.",
       "tech": [
         "Pixhawk 2.4.8",
         "ArduPilot",
@@ -238,46 +239,65 @@
         {
           "src": "./assets/img/avion-5.webp",
           "caption": "In-house printable parts: frame joints, payload hook and avionics mounts"
+        },
+        {
+          "src": "./assets/img/avion-6.webp",
+          "caption": "Plan view of the airframe, drawn from the team’s CAD model. The aircraft we fly has no propeller guards"
+        },
+        {
+          "src": "./assets/img/avion-7.webp",
+          "caption": "Range to the target and commanded speed during one approach, 8 October 2026, from the flight log"
         }
       ],
       "chapters": [
         {
           "title": "The problem",
-          "text": "After a flood or a landslide, the people who need help most are the ones a road can no longer reach. AVION is a quadcopter that carries a medikit or a food parcel to a marked drop zone, finds the zone itself and releases the parcel — while an operator on the ground stays in command of every drop.",
-          "image": 1
+          "image": 1,
+          "text": "After a flood or a landslide, the people who need help most are often the ones a road can no longer reach. AVION is a quadcopter that carries a medikit or a food parcel, finds a marked target by itself and releases the parcel beside it, while an operator on the ground stays in command of every drop."
         },
         {
           "title": "Airframe",
-          "text": "The frame is carbon-fibre tube joined by parts we printed in-house: frame joints, the avionics mounts and the payload hook. Printing our own parts meant a broken joint on the field was a reprint away, not a reorder.",
-          "image": 5
+          "image": 6,
+          "text": "The frame is carbon-fibre tube joined by parts we 3D-printed in-house: the frame joints, the avionics mounts and the payload hook. In the CAD model the motors sit 563 mm apart across the diagonal. The depth camera is slung under the front rail, the GPS stands on a mast at the back, and the Raspberry Pi and Pixhawk ride in the central pod."
         },
         {
           "title": "Flight stack",
-          "text": "A Pixhawk 2.4.8 running ArduPilot holds the aircraft. A Raspberry Pi 4 sits beside it as the companion computer and flies the mission over MAVLink with DroneKit — take-off, waypoints, search, drop and return.",
-          "image": null
+          "image": null,
+          "text": "A Pixhawk 2.4.8 running ArduCopter 4.7.1 keeps the aircraft stable. A Raspberry Pi 4 sits beside it as the companion computer and commands the mission over MAVLink with DroneKit in Python. A watchdog checks the link between the two: if the autopilot’s heartbeat is lost for three seconds, the aircraft is told to land. The operator can abort at any moment."
         },
         {
-          "title": "Perception and the drop",
-          "text": "An Intel RealSense D455 gives the Pi depth and colour. OpenCV finds the colour-marked drop zone, the Pi centres the aircraft over it and descends, and a servo hook lets the parcel go.",
-          "image": null
+          "title": "Search, lock and approach",
+          "image": 7,
+          "text": "The aircraft takes off to 1.7 m and turns slowly until OpenCV finds the target colour in the camera image. It locks on after three stable frames, then waits: the operator chooses to approach or to ignore. On approach it lines up by yaw and flies forward, creeping at 0.2 m/s while the target is beyond the depth camera’s range, speeding up to 0.7 m/s once it has a reading, and slowing again from 4 m out."
+        },
+        {
+          "title": "The drop",
+          "image": 5,
+          "text": "At 1.5 m from the target the aircraft stops, holds for two seconds and opens the servo hook. It then returns to its take-off point for the next parcel. A mission covers two targets, red then blue, and will not leave for the second until the operator has confirmed that the parcel is reloaded."
         },
         {
           "title": "Ground station",
-          "text": "A browser ground station — Flask and Socket.IO behind it, a Three.js digital twin in front — shows the operator the aircraft's attitude and position live, walks them through an operator-checked parcel reload, and runs the whole mission in a browser-based simulator before anything flies.",
-          "image": 3
+          "image": 3,
+          "text": "The ground station runs in a browser, with Flask and Socket.IO on the Raspberry Pi and a Three.js digital twin on the page. It streams live video and telemetry, asks for the operator’s decision on each target, and walks them through the parcel reload."
         },
         {
-          "title": "Rehearsal",
-          "text": "Every mission was flown in the simulator first: the same ground station, the same waypoints, a virtual aircraft. It caught the mistakes that would have cost an airframe.",
-          "image": 4
+          "title": "Simulator",
+          "image": 4,
+          "text": "A separate browser simulator plays through the relief mission with a virtual aircraft. We use it to explain and rehearse the mission sequence. Its flight figures are placeholders, so it is not evidence of how the real aircraft performs."
         },
         {
-          "title": "Result",
-          "text": "AVION reached the finals of ROBOFEST Gujarat 6.0, India's biggest robotics hackathon, organised by GUJCOST at RAC Bhavnagar. The ground station has since grown into AERONEX, a standalone station for ArduPilot aircraft.",
-          "image": 2
+          "title": "What the flight logs show",
+          "image": null,
+          "text": "The software was told to stop 1.5 m from the target. In the twelve approaches logged in the air between 5 and 9 October 2026, the depth camera read between 1.45 m and 1.50 m at the stop. Those are the aircraft’s own readings, not an independent measurement, and they say how consistently it stops rather than how accurately the parcel lands."
+        },
+        {
+          "title": "Result and next steps",
+          "image": 2,
+          "text": "AVION reached the finals of the ROBOFEST Gujarat 6.0 Hackathon, organised by GUJCOST at RAC Bhavnagar. A thermal camera for searching at night is planned but not fitted. Our experience with the ground side of this project led to AERONEX, a ground station of its own for ArduCopter drones."
         }
       ],
-      "linkLabel": "Open documentation"
+      "linkLabel": "Open documentation",
+      "status": "Built and flown"
     },
     {
       "id": "f405",
@@ -385,14 +405,15 @@
           "image": 8,
           "text": "A wiring guide covers the board in a quad-X with ELRS, GPS, buzzer and LED strip, and a staged bring-up checklist takes the first board from a short-circuit check through USB DFU, flashing and gyro alignment to a first hover. The project is complete as a design and not yet built: no board has been powered on. Its V1 limitations are documented, and V2 is planned to add reverse-polarity protection, wider power tracks, SWD pads, blackbox flash and a current sensor."
         }
-      ]
+      ],
+      "status": "Designed, not yet powered on"
     },
     {
       "id": "terravis",
       "title": "TerraAvis",
       "sub": "Hybrid drone–tank rescue robot",
       "kind": "Robotics · Embedded AI · Pixhawk",
-      "desc": "An AI-enabled hybrid rescue robot with a dual-mode mobility system combining aerial navigation and tracked ground movement. Integrated thermal imaging, FPV surveillance, real-time object detection and autonomous control for search-and-rescue and disaster-response scenarios.",
+      "desc": "An AI-enabled hybrid rescue robot with a dual-mode mobility system combining flight and a wheeled ground drive. Integrated thermal imaging, FPV surveillance, real-time object detection and autonomous control for search-and-rescue and disaster-response scenarios.",
       "tech": [
         "Pixhawk",
         "Raspberry Pi",
@@ -430,7 +451,8 @@
         }
       ],
       "linkLabel": "Open documentation",
-      "chapters": []
+      "chapters": [],
+      "status": "Prototype, flown"
     },
     {
       "id": "cpu",
@@ -560,7 +582,8 @@
           "text": "The finished unit adds, subtracts, ANDs and ORs two 4-bit numbers, compares them, and shows every result in binary on LEDs and in decimal on the 7-segment display. The modular layout meant each unit could be tested on its own before it joined the bus. Its limits are a 4-bit data width, control words set by hand rather than stored, and the care needed in timing between setting the switches and pulsing the clock. The next steps follow from those limits: EEPROM or flash memory to hold microcode, a program counter and instruction decoder so the machine sequences itself, an 8-bit datapath, a multiplexed display and a UART link to a computer."
         }
       ],
-      "year": "2025"
+      "year": "2025",
+      "status": "Built and working"
     },
     {
       "id": "pmt9zekyv",
@@ -702,7 +725,8 @@
           "text": "I prototyped DoseGuard with my team, then presented and defended it before an international audience at the Summer University. It is deployed as a static site that anyone can open and try. DoseGuard is decision support, not certification: every dose figure is illustrative guidance that requires facility-specific dose mapping under ISO/ASTM 51204, and it is not a substitute for a qualified Radiation Protection Officer."
         }
       ],
-      "year": "2026"
+      "year": "2026",
+      "status": "Live web app"
     },
     {
       "id": "chatbot",
@@ -741,7 +765,8 @@
         }
       ],
       "linkLabel": "Open documentation",
-      "chapters": []
+      "chapters": [],
+      "status": "Prototype"
     },
     {
       "id": "cnc",
