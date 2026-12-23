@@ -173,11 +173,11 @@
                 <label><input type="radio" name="about" value="Internship" checked><span>Internship</span></label><label><input type="radio" name="about" value="Project"><span>Project</span></label><label><input type="radio" name="about" value="Something else"><span>Something else</span></label>
               </div></fieldset>
               <div class="note__row note__row--msg"><label class="note__k" for="n-msg">Message</label><div><textarea id="n-msg" name="message" rows="5" maxlength="3000" required aria-describedby="n-msg-e" data-lenis-prevent></textarea><p class="note__e" id="n-msg-e"></p></div></div>
-              <input class="note__hp" name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <input class="note__hp" name="leave_empty" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
               <div class="note__wire" aria-hidden="true"><svg viewBox="0 0 512 20" preserveAspectRatio="none"><path d="M0,16H512"/></svg><span class="mono"></span></div>
               <div class="note__end">
                 <button class="btn btn--accent" type="submit">Send message</button>
-                <p class="note__by">Delivered to my inbox by FormSubmit.</p>
+                <p class="note__by">Goes straight to my inbox.</p>
               </div>
               <div class="note__fail" role="alert"></div>
             </div>
@@ -390,7 +390,7 @@
     setTimeout(() => { b.textContent = 'Copy address'; }, 1800);
   });
 
-  // the message form: posts to FormSubmit, which emails it to the address in content.json.
+  // the message form: posts to /api/message, which emails it to the address in content.json.
   // Nothing is shown as sent unless the service says so; if it fails, the text stays and can be
   // sent from the visitor's own email app instead.
   const note = $('#note');
@@ -427,20 +427,20 @@
       fail.textContent = '';
       const bad = Object.keys(F).filter(k => !check(k)); if (bad.length) { F[bad[0]].focus(); return; }
       busy = true; btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Sending…'; note.classList.add('is-sending');
-      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
       try {
         const v = { name: F.name.value.trim(), email: F.email.value.trim(), about: note.elements.about.value, message: F.message.value.trim() };
-        const r = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(to())}`, {
-          method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ ...v, _subject: subject(), _replyto: v.email, _template: 'table', _captcha: 'false', _honey: note.elements._honey.value }),
+        const r = await fetch('/api/message', {
+          method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...v, leave_empty: note.elements.leave_empty.value }),
         });
         const j = await r.json().catch(() => ({}));
-        if (r.ok && String(j.success) === 'true') {
+        if (r.ok && j.ok === true) {
           done.innerHTML = `<h3 class="note__h">Message sent.</h3><p>Thank you, ${esc(v.name)}. It is on its way to my inbox. My reply will come to ${esc(v.email)}.</p><button class="btn btn--ghost btn--sm" type="button" data-again>Write another</button>`;
           body.inert = true; note.classList.add('is-sent'); done.hidden = false; done.focus({ preventScroll: true });
           F.message.value = ''; F.message.dispatchEvent(new Event('input'));
-        } else say(/activat/i.test(j.message || '') ? 'This form is waiting for its owner to activate it, using the link just emailed to them.' : 'That did not go through.');
-      } catch (err) { say('That did not go through.'); }
+        } else say({ setup: 'The form is not connected to my inbox yet.', busy: 'Too many messages have been sent just now. Please try again in a few minutes.', invalid: 'Something in the form was not accepted. Please check your email address.' }[j.error] || 'The mail service did not accept that.');
+      } catch (err) { say(navigator.onLine === false ? 'You appear to be offline.' : stop.signal.aborted ? 'The mail service took too long to answer.' : 'The connection failed.'); }
       clearTimeout(timer); busy = false; btn.removeAttribute('aria-disabled'); btn.textContent = 'Send message'; note.classList.remove('is-sending');
     });
     note.addEventListener('click', e => { if (!e.target.closest('[data-again]')) return; body.inert = false; note.classList.remove('is-sent'); done.hidden = true; F.message.focus({ preventScroll: true }); });

@@ -30,6 +30,7 @@ The site is plain HTML, CSS and JavaScript with no build step and no framework. 
 ├── admin.html              content editor
 ├── content.json            all content: profile, contact, education, milestones, projects, skills
 ├── vercel.json             clean URLs, security headers, caching rules
+├── api/message.js          emails messages from the contact form (needs RESEND_API_KEY in Vercel)
 ├── assets/
 │   ├── site.css            the design system
 │   ├── site.js             shared behaviour: content loading, header, contact, lists, cursor, sound, shortcuts

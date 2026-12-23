@@ -17,7 +17,9 @@ Every push to `main` goes live in about a minute. Any other branch gets a previe
 - `README.md` (for people, with `docs/home.jpg`), `CREDITS.md` (third-party licences), `tools/` (résumé builder and its fonts), `.vercelignore` (keeps these out of the deployment).
 
 ## Message form
-- The contact block on every page holds a message form (`.note`, in `contactBlock()` and the "message form" part of `site.js`). It posts to FormSubmit (`https://formsubmit.co/ajax/<address>`), which emails the message to the `mailto:` address in `content.json`. There is no key or account; FormSubmit asks the owner of the address to activate the form once, by email. Changing the address in `/admin` changes where messages go and needs a new activation.
+- The contact block on every page holds a message form (`.note`, in `contactBlock()` and the "message form" part of `site.js`). It posts to `api/message.js`, a Vercel function on the same site, which emails the message through Resend to the `mailto:` address in `content.json`.
+- The function needs `RESEND_API_KEY` in the Vercel project's environment variables (never in the repo). Resend's shared sender only delivers to the address that owns the Resend account, so if the address changes in `/admin`, the Resend account must change too, or a verified domain is needed. Opening `/api/message` shows `{"ok":true}` once the key is set.
+- FormSubmit (timed out on most requests) and Web3Forms (blocks some free sub-domains) were tried or ruled out in Dec 2026.
 - It shows "Message sent." only when the service confirms it. On any failure the text stays and a link opens it in the visitor's own email app. Keep both.
 
 ## Performance rules
