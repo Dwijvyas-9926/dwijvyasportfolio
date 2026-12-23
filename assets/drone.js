@@ -84,7 +84,7 @@ export async function start(canvas, section) {
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, degraded ? 1 : 1.5));
     renderer.setSize(W, H, false);
     camera.aspect = W / H; camera.fov = 26;
-    const near = W / H > 1.3 ? 0.84 : 1; // a wide, short frame (tablets and phones): come closer
+    const near = W / H > 1.3 ? 0.84 : Math.max(1, 1.04 * H / W); // a wide, short frame: come closer; a narrow one: step back so the guards stay in view
     camera.position.set(0, 2.4 * near, 10.2 * near); camera.lookAt(0, near < 1 ? -0.15 : 0.2, 0);
     camera.updateProjectionMatrix();
     if (!running) render(performance.now());

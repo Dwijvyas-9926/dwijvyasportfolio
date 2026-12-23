@@ -692,45 +692,73 @@ body.is-locked{overflow:hidden}
 .work-rows .pcard{display:none}
 
 /* ── how a system comes together: the aircraft, annotated ── */
-.sys{position:relative;height:230vh;margin-top:var(--sect)}
-.sys__stage{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(ellipse 42% 46% at 66% 48%,#fff 0%,rgba(255,255,255,0) 70%)}
-.sys__in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,4vw,64px);align-items:center;width:100%}
-.sys__text h2{font:600 clamp(40px,4.4vw,68px)/.92 var(--cond);letter-spacing:-.01em}
-.sys__lede{margin-top:var(--s2);color:var(--ink-2);max-width:26em}
-.sys__notes{margin-top:var(--s4);border-top:1px solid var(--line)}
-.sys__note{padding:var(--s2) 0;border-bottom:1px solid var(--line);transition:opacity .5s var(--ease)}
-.sys__note span{color:var(--ink-2)}
-.sys__note h3{font:600 22px/1.2 var(--cond);margin-top:6px}
-.sys__note p{color:var(--ink-2);font-size:var(--t-small);margin-top:6px;max-width:36em;display:none}
-.sys[data-chapter]:not([data-chapter="all"]) .sys__note:not(.is-on) h3{color:var(--ink-2);transition:color .5s var(--ease)}
-.sys .sys__note.is-on{opacity:1}
-.sys .sys__note.is-on p{display:block}
-.sys__links{display:flex;gap:8px;flex-wrap:wrap;margin-top:var(--s3)}
+.sys{position:relative;height:260vh;margin-top:var(--sect)}
+.sys__stage{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(ellipse 42% 46% at 68% 50%,#fff 0%,rgba(255,255,255,0) 70%)}
+.sys__in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(24px,3.4vw,56px);align-items:center;width:100%}
+.sys__text h2{font:600 clamp(44px,4.7vw,72px)/.94 var(--cond);letter-spacing:-.012em}
+.sys__text h2 .line{padding-bottom:.16em;margin-bottom:-.16em}
+.sys__lede{margin-top:20px;color:var(--ink-2);font-size:clamp(18px,1.35vw,20px);line-height:1.5;max-width:25em}
+/* the three steps: the open one is large and dark, and its rule fills as you scroll through it */
+.sys__notes{margin-top:clamp(24px,4.4vh,44px)}
+.sys__note{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s2);align-items:baseline;padding:15px 0;border-top:1px solid var(--line-2)}
+.sys__note:last-child{border-bottom:1px solid var(--line-2)}
+.sys__note::before{content:"";position:absolute;left:0;right:0;top:-1.5px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%}
+.sys__note.is-on::before{transform:scaleX(var(--step,0))}
+.sys__note h3{display:grid;grid-template-columns:34px minmax(0,1fr);font:600 clamp(24px,2vw,30px)/1.1 var(--cond);color:var(--ink-2);transition:color .4s var(--ease)}
+.sys__note.is-on h3{color:var(--ink)}
+.sys__n{font-weight:500}
+.sys__kind{font-size:var(--t-small);line-height:1.2;color:var(--ink-2)}
+.sys__more{grid-column:1/-1;display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .55s var(--ease),opacity .35s var(--ease),visibility 0s .55s}
+.sys__more>div{overflow:hidden;min-height:0}
+.sys__note.is-on .sys__more{grid-template-rows:1fr;visibility:visible;opacity:1;transition:grid-template-rows .55s var(--ease),opacity .5s .12s var(--ease),visibility 0s}
+.sys__more p{padding:10px 0 4px 34px;font-size:17px;line-height:1.55;color:var(--ink);max-width:33em}
+.sys__parts{display:none;padding:12px 0 4px 34px}
+.sys__parts li{display:flex;justify-content:space-between;gap:var(--s2);padding:9px 0;border-top:1px solid var(--line);font-size:var(--t-small);line-height:1.4}
+.sys__parts b{font-weight:600}
+.sys__parts span{color:var(--ink-2);text-align:right}
+.sys__links{display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap;margin-top:28px}
+.sys__links .link{font-size:16px}
 .sys__scene{position:relative;height:min(86svh,820px)}
 #droneCanvas{position:absolute;top:0;left:-5%;width:112%;height:100%;display:block;opacity:0;transition:opacity .5s var(--ease)}
 .sys--drone #droneCanvas{opacity:1}
-.sys__cap{position:absolute;right:0;top:4px;color:var(--ink-2);font-size:12px;opacity:0;transition:opacity .8s}
+.sys__cap{position:absolute;right:0;bottom:0;color:var(--ink-2);font-size:14px;opacity:0;transition:opacity .8s}
 .sys--drone .sys__cap{opacity:1}
-.sys--nodrone .sys__scene{display:none}
-.sys--nodrone .sys__note p{display:block}
-.sys--nodrone .sys__note{opacity:1!important}
 .sys__leads{position:absolute;top:0;left:-5%;width:112%;height:100%;pointer-events:none;overflow:visible}
-.sys__lead{opacity:0;transition:opacity .5s var(--ease)}
-.sys__lead.is-on{opacity:1}
-.sys__lead path{stroke:var(--ink);stroke-width:1.1}
-.sys__lead circle{fill:var(--accent)}
-.sys__lead .sys__ring{fill:none;stroke:var(--accent);stroke-width:1.2;animation:pin 1.8s var(--ease) infinite;transform-box:fill-box;transform-origin:center}
-@keyframes pin{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.8);opacity:0}}
-.sys__lt{font:600 15px var(--cond);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
-.sys__ls{font:400 11.5px var(--mono);fill:var(--ink-2);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.sys__lead{opacity:0;transition:opacity .25s var(--ease)}
+.sys__lead.is-on{opacity:1;transition:opacity .6s .45s var(--ease)} /* wait for the aircraft to turn */
+.sys__lead path{stroke:var(--ink);stroke-width:1.25;stroke-linejoin:round}
+.sys__lead circle{fill:var(--accent);stroke:#fff;stroke-width:2}
+.sys__lt{font:600 21px var(--cond);fill:var(--ink)}
+.sys__ls{font:400 15px var(--sans);fill:var(--ink-2)}
+/* room for four lines in every step, so nothing above moves when the open step changes */
+@media (min-width:901px){.sys[data-chapter]:not([data-chapter="all"]) .sys__more p{min-height:calc(6.2em + 14px)}}
+@media (min-width:901px) and (max-height:700px){.sys__lede{display:none}.sys__note{padding:11px 0}.sys__links{margin-top:18px}}
+/* no pinned scene (phones, reduced motion, no 3D): every step open, the parts listed in the text */
+.sys[data-chapter="all"] .sys__more,.sys--nodrone .sys__more{grid-template-rows:1fr;visibility:visible;opacity:1}
+.sys[data-chapter="all"] .sys__note h3,.sys--nodrone .sys__note h3{color:var(--ink)}
+.sys[data-chapter="all"] .sys__parts,.sys--nodrone .sys__parts{display:block}
+.sys--nodrone .sys__scene{display:none}
+.sys--nodrone{height:auto}
+.sys--nodrone .sys__stage{position:relative;height:auto;background:none}
+.sys--nodrone .sys__in{grid-template-columns:minmax(0,1fr)}
 @media (max-width:900px){
   .sys{height:auto}
   .sys__stage{position:relative;height:auto;padding:0;display:block;background:none}
-  .sys__in{grid-template-columns:1fr;gap:var(--s3)}
-  .sys__scene{order:-1;height:62vw;max-height:420px}
-  .sys__leads{display:none}
-  .sys__note p{display:block}
-  .sys .sys__note{opacity:1!important}
+  .sys__in{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .sys__text{display:contents}
+  .sys__scene{order:1;height:68vw;max-height:460px;margin-top:var(--s2)}
+  .sys__notes{order:2;margin-top:var(--s3)}
+  .sys__links{order:3}
+  .sys__leads,.sys__cap{display:none}
+  .sys__note{padding:20px 0}
+  .sys__more p{padding-left:0}
+  .sys__parts{padding-left:0}
+}
+@media (min-width:700px){ /* wide and open: the text and its parts side by side */
+  .sys[data-chapter="all"] .sys__more>div,.sys--nodrone .sys__more>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:start;padding-top:12px}
+  .sys[data-chapter="all"] .sys__more p,.sys--nodrone .sys__more p{padding-top:0;min-height:0}
+  .sys[data-chapter="all"] .sys__parts,.sys--nodrone .sys__parts{padding:0}
+  .sys[data-chapter="all"] .sys__parts li:first-child,.sys--nodrone .sys__parts li:first-child{border-top:0;padding-top:2px}
 }
 
 /* ── about: education rows ─────────────────────────────── */

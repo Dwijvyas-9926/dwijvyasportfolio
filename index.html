@@ -156,16 +156,25 @@
           <h2 class="rv" id="sys-h"><span class="line"><span>How a system</span></span><span class="line"><span>comes together.</span></span></h2>
           <p class="sys__lede">AVION, part by part. Scroll to follow a mission from the camera to the drop.</p>
           <ol class="sys__notes">
-            <li class="sys__note" data-note><span class="mono">01 · Perception</span><h3>See the drop zone</h3><p>An Intel RealSense D455 depth camera feeds OpenCV on the Raspberry Pi, which finds colour-marked zones and people who need help.</p></li>
-            <li class="sys__note" data-note><span class="mono">02 · Flight control</span><h3>Hold the aircraft</h3><p>The Pixhawk runs ArduPilot's attitude loop from GPS and IMU, drives four ESCs at 400 Hz and opens the payload hook on command.</p></li>
-            <li class="sys__note" data-note><span class="mono">03 · Autonomy</span><h3>Fly the mission</h3><p>The Pi flies waypoints over MAVLink while telemetry and video stream to a browser ground station with a live 3D twin. An operator stays in command of every drop.</p></li>
+            <li class="sys__note" data-note>
+              <h3><span class="sys__n" aria-hidden="true">1</span>See the drop zone</h3><span class="sys__kind">Perception</span>
+              <div class="sys__more"><div><p>An Intel RealSense D455 depth camera feeds OpenCV on the Raspberry Pi, which finds colour-marked zones and people who need help.</p><ul class="sys__parts"><li><b>RealSense D455</b><span>Depth and colour</span></li><li><b>Raspberry Pi 4</b><span>OpenCV, DroneKit, Python</span></li></ul></div></div>
+            </li>
+            <li class="sys__note" data-note>
+              <h3><span class="sys__n" aria-hidden="true">2</span>Hold the aircraft</h3><span class="sys__kind">Flight control</span>
+              <div class="sys__more"><div><p>The Pixhawk runs ArduPilot’s attitude loop from GPS and IMU, drives four ESCs at 400 Hz and opens the payload hook on command.</p><ul class="sys__parts"><li><b>Pixhawk 2.4.8</b><span>ArduPilot attitude loop</span></li><li><b>GPS and IMU</b><span>Position and attitude</span></li><li><b>Four ESCs and motors</b><span>PWM at 400 Hz</span></li><li><b>4S LiPo battery</b><span>14.8 V power rail</span></li></ul></div></div>
+            </li>
+            <li class="sys__note" data-note>
+              <h3><span class="sys__n" aria-hidden="true">3</span>Fly the mission</h3><span class="sys__kind">Autonomy</span>
+              <div class="sys__more"><div><p>The Pi flies waypoints over MAVLink while telemetry and video stream to a browser ground station with a live 3D twin. An operator stays in command of every drop.</p><ul class="sys__parts"><li><b>Raspberry Pi 4</b><span>OpenCV, DroneKit, Python</span></li><li><b>Pixhawk 2.4.8</b><span>ArduPilot attitude loop</span></li><li><b>Payload hook</b><span>Servo release</span></li></ul></div></div>
+            </li>
           </ol>
           <div class="sys__links" data-bind="uavLinks"></div>
         </div>
         <div class="sys__scene">
           <canvas id="droneCanvas" aria-hidden="true"></canvas>
           <svg class="sys__leads" aria-hidden="true"></svg>
-          <p class="sys__cap mono">Airframe model, rendered live</p>
+          <p class="sys__cap">Airframe model, rendered live</p>
         </div>
       </div>
     </div>
@@ -281,7 +290,7 @@ Site.ready(C => {
   bind('duo', rest.slice(0, 4).map(x => pick(x)).join(''));
   bind('allBtn', `See all ${ps.length} projects`);
   const uavP = ps.filter(x => /avion|terra/i.test(x.title));
-  bind('uavLinks', uavP.map(x => `<a class="btn btn--ghost btn--sm" href="${Site.projectUrl(x.id)}">${esc(x.title)} case study</a>`).join(''));
+  bind('uavLinks', uavP.map((x, i) => `<a class="${i ? 'link' : 'btn btn--ghost btn--sm'}" href="${Site.projectUrl(x.id)}">${esc(x.title)} case study</a>`).join(''));
   bind('vbandLede', esc(`${ps.length} systems so far, each one designed, built and tested by hand.`));
 
   // film strip: one frame per project photo, in order, looped once for the scroll

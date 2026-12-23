@@ -13,19 +13,25 @@
   const NS = 'http://www.w3.org/2000/svg';
   const el = (n, a, parent) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e; };
 
-  // what each chapter points at, and what the tag says
+  // the parts each step points at: [title, detail]
   const TAGS = {
-    cam: ['RealSense D455', 'depth + RGB, 30 fps'],
-    pi:  ['Raspberry Pi 4', 'OpenCV · DroneKit · Python'],
+    cam: ['RealSense D455', 'Depth and colour'],
+    pi:  ['Raspberry Pi 4', 'OpenCV, DroneKit, Python'],
     px:  ['Pixhawk 2.4.8', 'ArduPilot attitude loop'],
-    gps: ['GPS / IMU', 'position and attitude'],
-    esc: ['4 × ESC + motors', 'PWM, 400 Hz'],
-    srv: ['Payload hook', 'servo release'],
-    bat: ['4S LiPo', '14.8 V power rail'],
+    gps: ['GPS and IMU', 'Position and attitude'],
+    esc: ['Four ESCs and motors', 'PWM at 400 Hz'],
+    srv: ['Payload hook', 'Servo release'],
+    bat: ['4S LiPo battery', '14.8 V power rail'],
   };
-  const CHAPTERS = [['cam', 'pi'], ['px', 'gps', 'esc', 'bat'], ['pi', 'px', 'srv']];
+  // where each label sits for that pose: the end of its rule nearest the aircraft, measured from
+  // the centre of the scene in scene heights. Labels left of the centre grow left, the others right.
+  const CHAPTERS = [
+    { pi: [0.17, -0.33], cam: [0.21, 0.36] },
+    { px: [-0.07, -0.35], gps: [0.22, -0.27], esc: [-0.31, -0.19], bat: [-0.26, 0.33] },
+    { pi: [0.17, -0.33], srv: [-0.11, 0.37], px: [0.17, 0.37] },
+  ];
 
-  let active = -1;
+  let active = -2; // not set yet; -1 means every step is open
   function setChapter(i) {
     if (i === active) return; active = i;
     notes.forEach((n, k) => n.classList.toggle('is-on', i < 0 || k === i));
@@ -33,39 +39,35 @@
     if (window.SysDrone) window.SysDrone.setChapter(i);
   }
 
-  // callouts: a leader from the part out to a ring around the aircraft, tag beside it
+  // callouts: the label stands on a rule, and one straight leader runs from the rule to the part
   const made = {};
+  function make(k) {
+    const g = el('g', { class: 'sys__lead' }, leads);
+    const L = made[k] = { g, path: el('path', { fill: 'none' }, g), dot: el('circle', { r: 5 }, g), t1: el('text', { class: 'sys__lt' }, g), t2: el('text', { class: 'sys__ls' }, g) };
+    L.t1.textContent = TAGS[k][0]; L.t2.textContent = TAGS[k][1];
+    return L;
+  }
   function draw() {
     const dr = window.SysDrone; if (!dr || !leads) return;
-    const keys = active >= 0 ? CHAPTERS[active] : [];
-    const r = canvas.getBoundingClientRect(), W = r.width, H = r.height;
-    leads.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    for (const k in made) if (!keys.includes(k)) made[k].g.classList.remove('is-on');
-    const cx = W / 2, cy = H * 0.5, R = Math.min(W, H) * 0.44;
-    // place tags on the ring, then push apart any two closer than 34px
-    const pts = keys.map(k => { const p = dr.project(k); if (!p) return null; const a = Math.atan2(p.y - cy, p.x - cx); return { k, p, a }; }).filter(Boolean).sort((a, b) => a.a - b.a);
-    const slots = pts.map(o => ({ ...o, y: Math.min(H - 34, Math.max(28, cy + Math.sin(o.a) * R)), x: cx + Math.cos(o.a) * R }));
-    const left = slots.filter(s => s.x < cx).sort((a, b) => a.y - b.y), right = slots.filter(s => s.x >= cx).sort((a, b) => a.y - b.y);
-    for (const col of [left, right]) {
-      for (let i = 1; i < col.length; i++) if (col[i].y - col[i - 1].y < 40) col[i].y = col[i - 1].y + 40;
-      for (let i = col.length - 1; i >= 0; i--) { const lim = H - 34 - (col.length - 1 - i) * 40; if (col[i].y > lim) col[i].y = lim; }
-    }
-    slots.forEach(s => {
-      let L = made[s.k];
-      if (!L) {
-        const g = el('g', { class: 'sys__lead' }, leads);
-        L = made[s.k] = { g, path: el('path', { fill: 'none' }, g), ring: el('circle', { r: 9, class: 'sys__ring' }, g), dot: el('circle', { r: 3.5 }, g), t1: el('text', { class: 'sys__lt' }, g), t2: el('text', { class: 'sys__ls' }, g) };
-      }
-      const side = s.x < cx ? -1 : 1, room = 26 + TAGS[s.k][1].length * 7; // keep the whole tag inside the scene
-      const tx = Math.min(W - (side > 0 ? room : 12), Math.max(side < 0 ? room : 12, s.x)), ty = s.y;
-      L.path.setAttribute('d', `M${s.p.x.toFixed(1)},${s.p.y.toFixed(1)} L${tx.toFixed(1)},${ty.toFixed(1)} h${(side * 14).toFixed(1)}`);
-      L.dot.setAttribute('cx', s.p.x); L.dot.setAttribute('cy', s.p.y); L.ring.setAttribute('cx', s.p.x); L.ring.setAttribute('cy', s.p.y);
-      const ax = tx + side * 20, anchor = side > 0 ? 'start' : 'end';
-      L.t1.setAttribute('x', ax); L.t1.setAttribute('y', ty - 2); L.t1.setAttribute('text-anchor', anchor); L.t1.textContent = TAGS[s.k][0];
-      L.t2.setAttribute('x', ax); L.t2.setAttribute('y', ty + 13); L.t2.setAttribute('text-anchor', anchor); L.t2.textContent = TAGS[s.k][1];
+    const slots = active >= 0 ? CHAPTERS[active] : {};
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    if (W !== draw.w || H !== draw.h) { draw.w = W; draw.h = H; leads.setAttribute('viewBox', `0 0 ${W} ${H}`); }
+    for (const k in made) if (!slots[k]) made[k].g.classList.remove('is-on');
+    for (const k in slots) {
+      const p = dr.project(k); if (!p) continue;
+      const L = made[k] || make(k), side = slots[k][0] < 0 ? -1 : 1;
+      if (!L.w) L.w = Math.ceil(Math.max(L.t1.getComputedTextLength(), L.t2.getComputedTextLength()));
+      let x = W / 2 + slots[k][0] * H; const y = H / 2 + slots[k][1] * H;
+      x = side < 0 ? Math.max(L.w + 8, x) : Math.min(W - L.w - 8, x); // keep the whole label inside the scene
+      const far = x + side * L.w, tx = Math.min(x, far);
+      L.path.setAttribute('d', `M${far.toFixed(1)},${y.toFixed(1)} H${x.toFixed(1)} L${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+      L.dot.setAttribute('cx', p.x.toFixed(1)); L.dot.setAttribute('cy', p.y.toFixed(1));
+      L.t1.setAttribute('x', tx); L.t1.setAttribute('y', y - 30);
+      L.t2.setAttribute('x', tx); L.t2.setAttribute('y', y - 10);
       L.g.classList.add('is-on');
-    });
+    }
   }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { for (const k in made) made[k].w = 0; });
   sec.addEventListener('drone:ready', () => { if (window.SysDrone) window.SysDrone.setChapter(active); });
 
   let running = false, visible = false;
@@ -80,7 +82,9 @@
     if (reduced || !pinned()) { setChapter(-1); return; }
     const r = sec.getBoundingClientRect();
     const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
-    setChapter(WIN.findIndex(([a, b]) => p >= a && p < b));
+    const i = WIN.findIndex(([a, b]) => p >= a && p < b), [a, b] = WIN[i];
+    setChapter(i);
+    sec.style.setProperty('--step', Math.min(1, (p - a) / (Math.min(1, b) - a)).toFixed(3)); // how far through this step
   }
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
