@@ -28,9 +28,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
 <link rel="preload" href="./fonts/BarlowCondensed-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/Barlow-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./fonts/BenchMono-400.woff2" as="font" type="font/woff2" crossorigin>
 <script>window.__content=fetch("./content.json").then(function(r){return r.ok?r.json():null}).catch(function(){return null})</script>
-<link rel="stylesheet" href="./vendor/lenis/lenis.css">
 <link rel="stylesheet" href="./assets/site.css">
 <!-- ══════════════════════════════════════════════════════════════════
      CLOUD SYNC — optional. Leave blank and everything works locally.
@@ -48,12 +46,12 @@
 </head>
 <body data-page="resume">
 <main id="main">
-  <article class="cv wrap">
+  <article class="cv wrap" data-wait>
     <header class="cv__head">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Home</a><span aria-hidden="true">/</span><span aria-current="page">Résumé</span></nav>
       <div class="cv__top">
         <div>
-          <h1 class="rv" data-bind="name"></h1>
+          <h1 data-bind="name">Dwij Vyas</h1>
           <p class="cv__role" data-bind="role"></p>
         </div>
         <address class="cv__contact mono" data-bind="contact"></address>
@@ -71,14 +69,13 @@
     <section class="cv__sec" aria-labelledby="cv-sk"><h2 id="cv-sk">Skills</h2><div class="cv__rows" data-bind="skills"></div></section>
   </article>
 </main>
-<script src="./vendor/lenis/lenis.min.js"></script>
 <script src="./assets/site.js"></script>
 <script>
 Site.ready(C => {
-  const { esc, bind, projects, splitKind, resultFor, yearFor, observe, projectUrl } = Site;
+  const { esc, bind, projects, splitKind, resultFor, yearFor, projectUrl } = Site;
   const p = C.profile || {};
-  bind('name', `<span class="line"><span>${esc(String(p.name || '').trim())}</span></span>`);
-  bind('role', esc([p.discipline, p.institution, p.location].filter(Boolean).join(' — ')));
+  if (p.name) bind('name', esc(String(p.name).trim()));
+  bind('role', esc([p.discipline, p.institution, p.location].filter(Boolean).join(', ')));
   bind('contact', (C.contact || []).map(c => `<a href="${esc(Site.safeHref(c.href))}">${esc(/^https?:/i.test(c.href) ? c.href.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '') : c.label)}</a>`).join(''));
   bind('about', esc([p.about1, p.availability ? p.availability + '.' : ''].filter(Boolean).join(' ')));
   const rowHtml = (k, t, s, n) => `<div class="cv__row"><span class="mono">${esc(k)}</span><div><h3>${esc(t)}</h3>${s ? `<p class="cv__s">${esc(s)}</p>` : ''}${n ? `<p>${esc(n)}</p>` : ''}</div></div>`;
@@ -86,10 +83,9 @@ Site.ready(C => {
   const ms = (C.milestones || []).slice().sort((a, b) => String(b.when).localeCompare(String(a.when)));
   bind('experience', ms.filter(m => /experience/i.test(m.kind || '')).map(m => rowHtml(m.when, m.title, m.emphasis, m.note)).join(''));
   bind('recognition', ms.filter(m => /recognition/i.test(m.kind || '')).map(m => rowHtml(m.when, m.title, m.emphasis, m.note)).join(''));
-  bind('projects', projects().map(x => `<div class="cv__row"><span class="mono">${esc(yearFor(x) || '')}</span><div><h3><a href="${projectUrl(x.id)}">${esc(x.title)}</a> <small>${esc(x.sub)}</small></h3><p>${esc(x.desc)}</p>${(x.tech || []).length ? `<p class="cv__tech mono">${x.tech.map(esc).join(', ')}</p>` : ''}${resultFor(x) ? `<p class="cv__s">${esc(resultFor(x))}</p>` : ''}</div></div>`).join(''));
-  bind('skills', (C.domains || []).filter(d => d.id !== 'all').map(d => `<div class="cv__row"><span class="mono">${esc(d.label)}</span><div><p>${d.skills.map(esc).join(', ')}</p></div></div>`).join(''));
+  bind('projects', projects().map(x => `<div class="cv__row"><span class="mono">${esc(yearFor(x) || '')}</span><div><h3><a href="${projectUrl(x.id)}">${esc(x.title)}</a> <small>${esc(x.sub)}</small></h3><p>${esc(x.desc)}</p>${(x.tech || []).length ? `<p class="cv__tech">${x.tech.map(esc).join(', ')}</p>` : ''}${resultFor(x) ? `<p class="cv__s">${esc(resultFor(x))}</p>` : ''}</div></div>`).join(''));
+  bind('skills', (C.domains || []).filter(d => d.id !== 'all').map(d => `<div class="cv__row"><span class="cv__k">${esc(d.label)}</span><div><p>${d.skills.map(esc).join(', ')}</p></div></div>`).join(''));
   document.title = `Résumé — ${String(p.name || '').trim()}`;
-  observe();
 });
 </script>
 </body>

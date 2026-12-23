@@ -28,9 +28,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
 <link rel="preload" href="./fonts/BarlowCondensed-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/Barlow-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./fonts/BenchMono-400.woff2" as="font" type="font/woff2" crossorigin>
 <script>window.__content=fetch("./content.json").then(function(r){return r.ok?r.json():null}).catch(function(){return null})</script>
-<link rel="stylesheet" href="./vendor/lenis/lenis.css">
 <link rel="stylesheet" href="./assets/site.css">
 <!-- ══════════════════════════════════════════════════════════════════
      CLOUD SYNC — optional. Leave blank and everything works locally.
@@ -48,48 +46,44 @@
 </head>
 <body data-page="project">
 <main id="main">
-  <article id="case">
-    <header class="phead phead--case" id="caseHead">
+  <article id="case" data-wait>
+    <header class="phead">
       <div class="wrap">
         <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Home</a><span aria-hidden="true">/</span><a href="./work.html">Work</a><span aria-hidden="true">/</span><span aria-current="page" data-bind="crumb"></span></nav>
-        <p class="case__n mono" data-bind="num"></p>
-        <div class="case__head">
-          <div>
-            <h1 class="rv" data-bind="title"></h1>
-            <p class="case__sub" data-bind="sub"></p>
-          </div>
-          <div class="case__tags" data-bind="tags"></div>
-        </div>
+        <h1 data-bind="title"></h1>
+        <p class="case__sub" data-bind="sub"></p>
         <div data-bind="cover"></div>
+        <dl class="spec" data-bind="spec"></dl>
       </div>
     </header>
     <div class="wrap">
       <div class="case__body">
-        <section aria-labelledby="ov-h">
-          <h2 id="ov-h">Overview</h2>
-          <p class="case__desc" data-bind="desc"></p>
-        </section>
-        <aside aria-label="Project details"><dl class="spec" data-bind="spec"></dl></aside>
+        <div data-bind="toc"></div>
+        <div class="case__main">
+          <section aria-labelledby="ov-h">
+            <h2 class="sr" id="ov-h">Overview</h2>
+            <p class="case__desc" data-bind="desc"></p>
+            <p class="tech" data-bind="tech"></p>
+          </section>
+          <section class="case__film" data-bind="film" aria-labelledby="film-h"></section>
+          <section class="chapters" data-bind="chapters" aria-label="Case study"></section>
+          <section class="case__gallery" data-bind="gallery" aria-labelledby="gal-h"></section>
+        </div>
       </div>
-      <section class="case__film" data-bind="film" aria-labelledby="film-h"></section>
-      <section class="chapters" data-bind="chapters" aria-label="Case study"></section>
-      <section class="case__gallery" data-bind="gallery" aria-labelledby="gal-h"></section>
-    </div>
-    <nav class="next" data-bind="pager" aria-label="More projects"></nav>
-    <div class="wrap">
+      <nav class="next" data-bind="pager" aria-label="More projects"></nav>
     </div>
   </article>
 </main>
-<script src="./vendor/lenis/lenis.min.js"></script>
 <script src="./assets/site.js"></script>
 <script>
 Site.ready(C => {
-  const { $, esc, bind, splitKind, linkLabel, ext, projectUrl, projects, resultFor, yearFor, lbOpen, observe, ARROW } = Site;
+  const { $, $$, esc, bind, splitKind, linkLabel, ext, projectUrl, projects, resultFor, yearFor, statusTag, lbOpen } = Site;
   const ps = projects();
   const id = new URLSearchParams(location.search).get('p') || (/^#project\/(.+)$/.exec(location.hash) || [])[1];
   const i = ps.findIndex(x => x.id === id);
   if (i < 0) {
-    $('#case').innerHTML = `<div class="wrap notfound phead"><h1>Project not found</h1><p class="phead__lede">That link doesn’t match a project. <a class="link" href="./work.html">See all work</a></p></div>`;
+    document.title = 'Project not found — Dwij Vyas';
+    $('#case').innerHTML = `<div class="wrap phead"><h1>Project not found</h1><p class="phead__lede">That link doesn’t match a project. <a class="link" href="./work.html">See all projects</a></p></div>`;
     return;
   }
   const x = ps[i], imgs = x.images || [];
@@ -104,59 +98,54 @@ Site.ready(C => {
   setMeta('meta[property="og:description"]', 'content', desc);
   setMeta('meta[name="twitter:title"]', 'content', `${x.title} — Dwij Vyas`);
   setMeta('meta[name="twitter:description"]', 'content', desc);
-  bind('crumb', esc(x.title));
-  bind('num', `${String(i + 1).padStart(2, '0')} / ${String(ps.length).padStart(2, '0')}`);
-  if (x.accent) $('#caseHead').style.setProperty('--pa', x.accent);
-  bind('title', `<span class="line"><span>${esc(x.title)}</span></span>`);
-  bind('sub', esc(x.sub));
-  const yr = yearFor(x);
-  bind('tags', (yr ? `<span class="tag">${esc(yr)}</span>` : '') + splitKind(x.kind).map(k => `<span class="tag">${esc(k)}</span>`).join(''));
-  bind('cover', imgs[0] ? `<button class="case__cover" data-i="0" aria-label="Enlarge image: ${esc(imgs[0].caption || x.title)}"><img fetchpriority="high" src="${esc(imgs[0].src)}" alt="${esc(imgs[0].caption || x.title)}"></button>` : '');
-  bind('desc', esc(x.desc));
-  const res = resultFor(x), tech = x.tech || [];
+  bind('crumb', esc(x.title)); bind('title', esc(x.title)); bind('sub', esc(x.sub)); bind('desc', esc(x.desc));
+  bind('cover', imgs[0] ? `<button type="button" class="case__cover" data-i="0" aria-label="Enlarge image: ${esc(imgs[0].caption || x.title)}">${Site.wImg(imgs[0].src, imgs[0].caption || x.title, '(max-width:1440px) 92vw, 1360px', 'fetchpriority="high"')}</button>` : '');
+  const yr = yearFor(x), res = resultFor(x), tech = x.tech || [];
   bind('spec', [
+    x.status && `<div><dt>Status</dt><dd>${statusTag(x)}</dd></div>`,
     yr && `<div><dt>Year</dt><dd>${esc(yr)}</dd></div>`,
     x.kind && `<div><dt>Discipline</dt><dd>${esc(splitKind(x.kind).join(', '))}</dd></div>`,
-    tech.length && `<div><dt>Built with</dt><dd><ul>${tech.map(t => `<li>${esc(t)}</li>`).join('')}</ul></dd></div>`,
     res && `<div><dt>Result</dt><dd>${esc(res)}</dd></div>`,
-    x.link && `<div><dt>Link</dt><dd><a class="btn btn--primary" href="${esc(Site.safeHref(x.link))}"${ext(x.link)}>${linkLabel(x.link)}</a></dd></div>`,
+    x.link && `<div><dt>Link</dt><dd><a class="link" href="${esc(Site.safeHref(x.link))}"${ext(x.link)}>${esc(x.linkLabel || linkLabel(x.link))}</a></dd></div>`,
   ].filter(Boolean).join(''));
+  const te = bind('tech', tech.length ? `<b>Built with</b> ${tech.map(esc).join(', ')}` : ''); if (!tech.length) te.hidden = true;
+
   // film: an optional { src, poster, caption } in content.json; nothing loads until it is played
   const v = x.video && x.video.src ? x.video : null;
-  const film = bind('film', v ? `<h2 id="film-h">Film</h2><figure class="fade"><video controls playsinline preload="none"${v.poster ? ` poster="${esc(Site.safeHref(v.poster))}"` : ''} src="${esc(Site.safeHref(v.src))}" aria-label="${esc(v.caption || x.title + ' film')}"></video>${v.caption ? `<figcaption>${esc(v.caption)}</figcaption>` : ''}</figure>` : '');
-  if (!v && film) film.hidden = true;
+  const film = bind('film', v ? `<h2 id="film-h">Film</h2><figure><video controls playsinline preload="none"${v.poster ? ` poster="${esc(Site.safeHref(v.poster))}"` : ''} src="${esc(Site.safeHref(v.src))}" aria-label="${esc(v.caption || x.title + ' film')}"></video>${v.caption ? `<figcaption>${esc(v.caption)}</figcaption>` : ''}</figure>` : '');
+  if (!v) film.hidden = true;
+
   // chapters: an optional sequence in content.json; images they use leave the gallery
-  const ch = Array.isArray(x.chapters) ? x.chapters.filter(c => c && c.title) : [];
-  const used = new Set();
+  const fig = (im, n) => `<figure class="fig"><button type="button" data-i="${n}" aria-label="Enlarge image: ${esc(im.caption || `${x.title}, image ${n + 1}`)}">${Site.wImg(im.src, im.caption || `${x.title}, image ${n + 1}`, '(max-width:720px) 92vw, 45vw', 'width="1280" height="960" loading="lazy" decoding="async"')}</button>${im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ''}</figure>`;
+  const ch = Array.isArray(x.chapters) ? x.chapters.filter(c => c && c.title) : [], used = new Set([0]);
   const chEl = bind('chapters', ch.map((c, k) => {
-    const im = c.image ? imgs[c.image - 1] : null; if (im) used.add(c.image - 1);
-    return `<article class="chap fade${im ? '' : ' chap--text'}">
-      <div class="chap__text"><p class="mono">${String(k + 1).padStart(2, '0')} / ${String(ch.length).padStart(2, '0')}</p><h2>${esc(c.title)}</h2><p class="chap__p">${esc(c.text)}</p></div>
-      ${im ? `<figure class="chap__fig"><button data-i="${c.image - 1}" aria-label="Enlarge image: ${esc(im.caption || x.title)}"><img src="${esc(im.src)}" alt="${esc(im.caption || x.title)}" loading="lazy" decoding="async"></button>${im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ''}</figure>` : ''}
-    </article>`;
+    const n = c.image ? c.image - 1 : -1, im = n > 0 ? imgs[n] : null; if (im) used.add(n); // the cover is not repeated
+    return `<article class="chap${im ? '' : ' chap--text'}" id="c${k + 1}"><div><h2>${esc(c.title)}</h2><p>${esc(c.text)}</p></div>${im ? fig(im, n) : ''}</article>`;
   }).join(''));
-  if (!ch.length && chEl) chEl.hidden = true;
-  const rest = imgs.slice(1).filter((im, k) => !used.has(k + 1));
-  const gal = bind('gallery', rest.length ? `<h2 id="gal-h">${ch.length ? 'More photographs' : 'Gallery'}</h2><div class="gal">${rest.map((im, k) => `
-    <figure class="fade"><button data-i="${imgs.indexOf(im)}" aria-label="Enlarge image ${imgs.indexOf(im) + 1}"><img src="${esc(im.src)}" alt="${esc(im.caption || x.title + ', image ' + (imgs.indexOf(im) + 1))}" loading="lazy" decoding="async"></button>
-    ${im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ''}</figure>`).join('')}</div>` : '');
-  if (!rest.length && gal) gal.hidden = true;
+  if (!ch.length) chEl.hidden = true;
+  const rest = imgs.map((im, n) => [im, n]).filter(([, n]) => !used.has(n));
+  const gal = bind('gallery', rest.length ? `<h2 id="gal-h">${ch.length ? 'More pictures' : 'Pictures'}</h2><div class="gal">${rest.map(([im, n]) => fig(im, n)).join('')}</div>` : '');
+  if (!rest.length) gal.hidden = true;
   document.addEventListener('click', e => { const b = e.target.closest('#case [data-i]'); if (b) lbOpen(imgs, +b.dataset.i); });
+
+  // contents, for case studies long enough to need one
+  const toc = $('[data-bind="toc"]'), wide = matchMedia('(min-width:981px)').matches;
+  if (ch.length > 3) {
+    toc.outerHTML = `<details class="toc"${wide ? ' open' : ''}><summary>Contents</summary><nav aria-label="Contents">${ch.map((c, k) => `<a href="#c${k + 1}">${esc(c.title)}</a>`).join('')}</nav></details>`;
+    const links = $$('.toc a'), seen = new Set();
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target.id));
+      const on = ch.map((c, k) => `c${k + 1}`).find(k => seen.has(k));
+      if (on || $('#c1').getBoundingClientRect().top > innerHeight * .4) links.forEach(a => a.getAttribute('href') === '#' + on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    }, { rootMargin: '-15% 0px -60% 0px' });
+    $$('.chap').forEach(c => io.observe(c));
+  } else if (!wide) toc.remove();
+
   if (ps.length > 1) {
     const prev = ps[(i - 1 + ps.length) % ps.length], next = ps[(i + 1) % ps.length];
-    const ni = (next.images || [])[0];
-    bind('pager', `<div class="wrap next__in">
-        <a class="next__prev link" href="${projectUrl(prev.id)}">Previous: ${esc(prev.title)}</a>
-        <a class="next__a" href="${projectUrl(next.id)}" data-cursor="View">
-          <span class="next__img">${ni ? `${Site.tImg(ni.src)}` : ''}</span>
-          <span class="next__body"><span class="mono">Next project ${String((i + 1) % ps.length + 1).padStart(2, '0')}</span><span class="next__t">${esc(next.title)}</span><span class="next__s">${esc(next.sub)}</span></span>
-        </a>
-      </div>`);
+    const link = (p, t) => `<a href="${projectUrl(p.id)}">${(p.images || [])[0] ? Site.tImg(p.images[0].src) : ''}<span><small>${t}</small><span class="pj__t">${esc(p.title)}</span></span></a>`;
+    bind('pager', `<div class="next__in">${link(next, 'Next project')}${link(prev, 'Previous project')}</div>`);
   }
-  // the cover drifts a little as you scroll
-  const cov = $('.case__cover img');
-  if (cov && !Site.reduced) { const px = () => { const r = cov.parentElement.getBoundingClientRect(); const t = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height))); cov.style.transform = `translate3d(0,${(-16 * t).toFixed(1)}%,0)`; }; addEventListener('scroll', px, { passive: true }); px(); }
-  observe();
 });
 </script>
 </body>

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dwij Vyas — Electronics &amp; Communication Engineer</title>
-<meta name="description" content="Dwij Vyas builds hardware-software systems: an autonomous disaster-relief drone, a hybrid drone–tank rescue robot, a 4-bit microprocessor wired from discrete logic, embedded AI devices. Electronics &amp; Communication Engineering, BVM.">
+<meta name="description" content="Dwij Vyas, Electronics &amp; Communication Engineering student at BVM. An autonomous relief drone that has flown, a 4-bit microprocessor built from logic chips, a flight controller PCB and an open-source ground station.">
 <meta name="author" content="Dwij Vyas">
 <meta name="theme-color" content="#F3F2EF">
 <link rel="canonical" href="https://dwijvyasportfolio.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dwijvyasportfolio.vercel.app/">
 <meta property="og:title" content="Dwij Vyas — Electronics &amp; Communication Engineer">
-<meta property="og:description" content="Dwij Vyas builds hardware-software systems: an autonomous disaster-relief drone, a hybrid drone–tank rescue robot, a 4-bit microprocessor wired from discrete logic, embedded AI devices. Electronics &amp; Communication Engineering, BVM.">
+<meta property="og:description" content="Dwij Vyas, Electronics &amp; Communication Engineering student at BVM. An autonomous relief drone that has flown, a 4-bit microprocessor built from logic chips, a flight controller PCB and an open-source ground station.">
 <meta property="og:image" content="https://dwijvyasportfolio.vercel.app/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -20,7 +20,7 @@
 <meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Dwij Vyas — Electronics &amp; Communication Engineer">
-<meta name="twitter:description" content="Dwij Vyas builds hardware-software systems: an autonomous disaster-relief drone, a hybrid drone–tank rescue robot, a 4-bit microprocessor wired from discrete logic, embedded AI devices. Electronics &amp; Communication Engineering, BVM.">
+<meta name="twitter:description" content="Dwij Vyas, Electronics &amp; Communication Engineering student at BVM. An autonomous relief drone that has flown, a 4-bit microprocessor built from logic chips, a flight controller PCB and an open-source ground station.">
 <meta name="twitter:image" content="https://dwijvyasportfolio.vercel.app/og-image.jpg">
 <link rel="icon" href="./favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
@@ -28,15 +28,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
 <link rel="preload" href="./fonts/BarlowCondensed-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/Barlow-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./assets/portrait-hero.webp" as="image" fetchpriority="high">
-<link rel="preload" href="./fonts/Archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./fonts/BenchMono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/portrait-hero.webp" as="image" imagesrcset="./assets/portrait-hero-720.webp 720w, ./assets/portrait-hero.webp 1123w" imagesizes="(max-width:699px) 82vw, (max-width:1080px) 54vw, 68vh" fetchpriority="high">
+<link rel="preload" href="./fonts/Archivo-name.woff2" as="font" type="font/woff2" crossorigin>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
-<link rel="modulepreload" href="./vendor/three/three.module.min.js" fetchpriority="low">
-<link rel="modulepreload" href="./assets/drone.js" fetchpriority="low">
-<link rel="modulepreload" href="./vendor/three/jsm/loaders/GLTFLoader.js" fetchpriority="low">
 <script>window.__content=fetch("./content.json").then(function(r){return r.ok?r.json():null}).catch(function(){return null})</script>
-<link rel="stylesheet" href="./vendor/lenis/lenis.css">
 <link rel="stylesheet" href="./assets/site.css">
 <script type="application/ld+json">
 {
@@ -44,7 +39,7 @@
   "@type": "Person",
   "name": "Dwij Vyas",
   "jobTitle": "Electronics & Communication Engineering student",
-  "description": "Builds hardware-software systems: an autonomous relief drone, a hybrid drone-tank rescue robot, a 4-bit microprocessor from discrete logic, embedded AI devices.",
+  "description": "Builds hardware and the software that runs it: an autonomous relief drone, a 4-bit microprocessor from discrete logic, a flight controller PCB and an open-source ground station.",
   "email": "mailto:dwijgvyas@gmail.com",
   "telephone": "+91-94083-88690",
   "url": "https://dwijvyasportfolio.vercel.app/",
@@ -74,246 +69,206 @@
 </head>
 <body data-page="home">
 <main id="main">
-  <section class="hero pre" id="top" aria-labelledby="name">
-    <canvas id="blob" aria-hidden="true"></canvas>
-    <h1 class="hero__name" id="name" data-bind="name">Dwij Vyas</h1>
-    <figure class="hero__portrait" id="heroPortrait">
-      <img src="./assets/portrait-hero.webp" width="1123" height="1230" alt="Dwij Vyas" fetchpriority="high" decoding="async">
-    </figure>
-    <div class="hero__meta hero__meta--l">
-      <dl class="plate"><div><dt class="mono">Discipline</dt><dd data-bind="discipline">Electronics &amp; Communication Engineering</dd></div><div><dt class="mono">Institution</dt><dd data-bind="institution"></dd></div></dl>
-    </div>
-    <div class="hero__meta hero__meta--r">
-      <dl class="plate"><div><dt class="mono">Based in</dt><dd data-bind="location">Vadodara, India</dd></div><div><dt class="mono">Local time</dt><dd><span data-clock></span><span class="plate__sub mono">22.31° N, 73.18° E</span></dd></div></dl>
-    </div>
-    <div class="hero__foot" id="heroFoot">
-      <p class="hero__lede" data-bind="tagline"></p>
-      <p class="hero__mob mono"><span data-bind="discipline-m"></span><span data-bind="institution-m"></span></p>
+  <section class="hero" aria-labelledby="name">
+    <div class="hero__draw" aria-hidden="true"><img src="./assets/avion-plan.webp" srcset="./assets/avion-plan-900.webp 900w, ./assets/avion-plan.webp 1500w" sizes="(max-width:1080px) 92vw, 100vh" width="1500" height="1500" alt="" decoding="async" fetchpriority="low"></div>
+    <h1 class="hero__name" id="name" aria-label="Dwij Vyas"><span>Dwij</span> <span>Vyas<i>.</i></span></h1>
+    <p class="hero__note">Behind me: AVION, our relief drone, drawn from its CAD model.</p>
+    <div class="hero__portrait"><img src="./assets/portrait-hero.webp" srcset="./assets/portrait-hero-720.webp 720w, ./assets/portrait-hero.webp 1123w" sizes="(max-width:699px) 82vw, (max-width:1080px) 54vw, 68vh" width="1123" height="1230" alt="Portrait of Dwij Vyas" fetchpriority="high" decoding="async"></div>
+    <div class="hero__say">
+      <p data-bind="tagline">I build hardware and the software that runs it: an autonomous relief drone, a microprocessor wired from logic chips, a flight controller designed from the schematic up.</p>
       <div class="hero__cta">
-        <a class="btn btn--primary" href="./work.html" data-magnetic>See the work</a>
-        <a class="btn btn--ghost" href="./about.html">About me</a>
+        <a class="btn btn--primary" href="#work">See the work</a>
+        <a class="btn btn--ghost" href="./resume.html">Résumé</a>
       </div>
     </div>
-    <p class="hero__scroll mono" aria-hidden="true"><span>Scroll</span><i></i></p>
-  </section>
-
-  <section class="sheet" aria-label="Key figures">
-    <div class="wrap">
-      <dl class="sheet__row" data-bind="stats"></dl>
+    <div class="hero__who">
+      <dl>
+        <div><dt>Studying</dt><dd data-bind="discipline">Electronics &amp; Communication Engineering</dd></div>
+        <div><dt>At</dt><dd data-bind="institution">Birla Vishvakarma Mahavidyalaya</dd></div>
+        <div><dt>Based in</dt><dd data-bind="location">Vadodara, India</dd></div>
+      </dl>
     </div>
   </section>
 
-  <section class="sect" aria-label="Introduction">
-    <div class="wrap">
-      <div class="intro">
-        <p class="statement" id="statement" data-bind="about1"></p>
-        <div class="intro__side fade">
-          <dl class="now mono" data-bind="now"></dl>
-          <a class="link" href="./about.html">More about me</a>
-        </div>
-      </div>
-    </div>
-  </section>
+  <section class="wrap" aria-label="Record so far" data-wait><ul class="record" data-bind="record"></ul></section>
 
-  <section class="sect" aria-labelledby="lab-h">
-    <div class="wrap">
-      <div class="panel" data-lab>
-        <div class="lab">
-          <div class="lab__side">
-            <h2 class="lab__t" id="lab-h">A working modulator</h2>
-            <p class="lab__d">Communication engineering on one screen. Pick a scheme and tune it: CH2 is the message, CH1 is the signal that would leave the antenna. Press Listen to hear the carrier, scaled into the audible range.</p>
-            <div class="lab__ctls">
-              <div class="seg" role="group" aria-label="Modulation scheme">
-                <button data-mod="am" aria-pressed="true">AM</button><button data-mod="fm" aria-pressed="false">FM</button><button data-mod="psk" aria-pressed="false">PSK</button>
-              </div>
-              <button class="listen" type="button" data-listen aria-pressed="false">Listen</button>
-            </div>
-            <label class="ctl"><span>Carrier</span><input type="range" data-ctl="fc" min="6" max="26" step="0.5" value="12"></label>
-            <label class="ctl"><span>Depth</span><input type="range" data-ctl="depth" min="0.1" max="1" step="0.05" value="0.6"></label>
-            <dl class="lab__read mono">
-              <div><dt>Carrier</dt><dd data-out="fc">12.0 kHz</dd></div>
-              <div><dt>Index</dt><dd data-out="idx">μ = 0.60</dd></div>
-              <div><dt>Bandwidth</dt><dd data-out="bw">3.2 kHz</dd></div>
-            </dl>
-          </div>
-          <canvas class="lab__scope" data-scope data-mod="am" data-fc="12" data-depth="0.6" data-top="24" role="img" aria-label="Oscilloscope: the message signal and the modulated carrier"></canvas>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sys" id="sys" aria-labelledby="sys-h">
-    <div class="sys__stage">
-      <div class="wrap sys__in">
-        <div class="sys__text">
-          <h2 class="rv" id="sys-h"><span class="line"><span>How a system</span></span><span class="line"><span>comes together.</span></span></h2>
-          <p class="sys__lede">AVION, part by part. Scroll to follow a mission from the camera to the drop.</p>
-          <ol class="sys__notes">
-            <li class="sys__note" data-note><span class="mono">01 · Perception</span><h3>See the drop zone</h3><p>A RealSense depth camera and a thermal camera feed OpenCV on the Raspberry Pi, which finds colour-marked zones and people who need help.</p></li>
-            <li class="sys__note" data-note><span class="mono">02 · Flight control</span><h3>Hold the aircraft</h3><p>The Pixhawk runs ArduPilot's attitude loop from GPS and IMU, drives four ESCs at 400 Hz and opens the payload hook on command.</p></li>
-            <li class="sys__note" data-note><span class="mono">03 · Autonomy</span><h3>Fly the mission</h3><p>The Pi flies waypoints over MAVLink while telemetry and video stream to a browser ground station with a live 3D twin. An operator stays in command of every drop.</p></li>
-          </ol>
-          <div class="sys__links" data-bind="uavLinks"></div>
-        </div>
-        <div class="sys__scene">
-          <canvas id="droneCanvas" aria-hidden="true"></canvas>
-          <svg class="sys__leads" aria-hidden="true"></svg>
-          <p class="sys__cap mono">Airframe model, rendered live</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="vband" aria-labelledby="vb-h">
-    <!-- Footage: Mixkit, free licence (mixkit.co/license) -->
-    <video class="vbg" data-src="./assets/video/circuit.mp4" poster="./assets/video/circuit.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
-    <div class="wrap vband__in">
-      <h2 class="rv" id="vb-h"><span class="line"><span>From schematic to</span></span><span class="line"><span>working hardware.</span></span></h2>
-      <p data-bind="vbandLede">Every project here was designed, built and tested by hand.</p>
-      <a class="btn btn--light" href="./work.html" data-magnetic>See all work</a>
-    </div>
-  </section>
-
-  <section class="strip" aria-label="Project photographs">
-    <div class="strip__reel" data-bind="strip"></div>
-  </section>
-
-  <section class="sect" aria-labelledby="work-h">
+  <section class="sect" id="work" aria-labelledby="work-h" data-wait>
     <div class="wrap">
       <div class="shead">
-        <h2 class="rv" id="work-h"><span class="line"><span>Selected work</span></span></h2>
-        <p class="mono" data-bind="workMeta"></p>
+        <h2 class="h2" id="work-h">Selected work</h2>
+        <p>Each project says plainly how far it has got. A filled square means it exists and runs; an open one means it is not there yet.</p>
       </div>
-      <div data-bind="feature"></div>
-      <ol class="rows" data-bind="rows"></ol>
-      <div class="more"><a class="btn btn--primary" href="./work.html" data-bind="allBtn" data-magnetic>View all projects</a></div>
+      <div data-bind="lead"></div>
+      <div class="duo" data-bind="duo"></div>
+      <p class="more"><a class="btn btn--primary" href="./work.html" data-bind="allBtn">See all projects</a></p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="air-h" data-wait>
+    <div class="wrap air" id="air">
+      <h2 class="h2 air__h" id="air-h">AVION, part by part</h2>
+      <div class="air__side">
+        <div class="air__tabs" role="group" aria-label="Choose what to look at">
+          <button type="button" data-view="all" aria-pressed="true">Whole aircraft</button>
+          <button type="button" data-view="see" aria-pressed="false">How it sees</button>
+          <button type="button" data-view="fly" aria-pressed="false">How it flies</button>
+          <button type="button" data-view="frame" aria-pressed="false">How it is built</button>
+        </div>
+        <p class="air__say" id="airSay" aria-live="polite"></p>
+        <div class="air__links"><a class="btn btn--ghost" href="./project.html?p=avion">Read the AVION case study</a></div>
+      </div>
+      <figure class="air__fig">
+        <div class="air__stage">
+          <img src="./assets/avion-iso.webp" width="1400" height="1064" alt="Line drawing of the AVION quadcopter: a square carbon-tube frame, four motors with propeller guards, a central pod carrying a Raspberry Pi, and a depth camera slung under the front rail" loading="lazy" decoding="async">
+          <canvas id="airCanvas" aria-hidden="true"></canvas>
+          <div class="air__pins" aria-hidden="true">
+            <p class="pin" data-pin="cam" data-in="see"><span>RealSense D455</span></p>
+            <p class="pin" data-pin="pi" data-in="see"><span>Raspberry Pi 4</span></p>
+            <p class="pin" data-pin="gps" data-in="fly"><span>GPS mast</span></p>
+            <p class="pin" data-pin="pod" data-in="fly"><span>Avionics pod</span></p>
+            <p class="pin" data-pin="motor" data-in="fly"><span>Motor, one of four</span></p>
+            <p class="pin" data-pin="tube" data-in="frame"><span>Carbon-fibre tube</span></p>
+            <p class="pin" data-pin="joint" data-in="frame"><span>3D-printed joint</span></p>
+            <p class="pin" data-pin="foot" data-in="frame"><span>Printed landing foot</span></p>
+          </div>
+        </div>
+        <figcaption class="air__foot"><span id="airNote">From the team’s CAD model. The aircraft we fly has no propeller guards.</span><button class="btn btn--ghost btn--sm" type="button" id="airLoad" hidden>Load the 3D model</button></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="fl dark" data-flight data-wait aria-labelledby="fl-h">
+    <div class="wrap">
+      <div class="shead">
+        <h2 class="h2" id="fl-h">One approach, from the flight log</h2>
+        <p>On 8 October 2026 AVION found a red target and flew itself in to the drop. This is that approach as the aircraft recorded it: the depth camera’s reading and the speed the software asked for.</p>
+      </div>
+      <figure class="fl__fig">
+        <svg data-chart role="img" aria-label="Line chart. Range to the target falls from 7.96 metres to 1.47 metres in about twelve seconds, while commanded speed rises to 0.7 metres per second, then drops to 0.18 before the stop."></svg>
+      </figure>
+      <div class="fl__bar"><button class="fl__play" type="button" data-play>Play</button><label><span class="sr">Time in the approach</span><input type="range" data-scrub min="0" max="91" step="1" value="91"></label></div>
+      <dl class="fl__out"><div><dt>Time</dt><dd data-o="t"></dd></div><div><dt>Range</dt><dd data-o="r"></dd></div><div><dt>Set speed</dt><dd data-o="v"></dd></div></dl>
+      <div class="fl__two">
+        <div>
+          <h3>Twelve approaches, one stopping point</h3>
+          <p>Between 5 and 9 October the aircraft made twelve logged approaches in the air. Told to stop at 1.5 m, it stopped with its camera reading 1.45 to 1.50 m every time.</p>
+        </div>
+        <figure><svg data-stops role="img" aria-label="Dot plot of the twelve stopping distances: 1.45, 1.47 four times, 1.48 twice, 1.49 three times and 1.50 metres twice, against a set point of 1.50."></svg></figure>
+      </div>
+      <details><summary>Read the approach as a table, and what the data can’t tell you</summary>
+        <p>These are the aircraft’s own depth readings, not an independent measurement, so they show how repeatable the stop is, not how accurately the parcel lands. The log stamps whole seconds; samples are spaced evenly within each one.</p>
+        <table data-table></table>
+      </details>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="lab-h" data-wait>
+    <div class="wrap lab" data-lab>
+      <div class="lab__h">
+        <h2 class="h2" id="lab-h">Put a message on a carrier</h2>
+        <p class="lab__p">Radio in one screen, computed live. Pick a scheme, tune it, and watch what it does to the signal and to the spectrum it takes up.</p>
+      </div>
+      <div class="lab__side">
+        <div class="lab__ctls">
+          <div class="seg" role="group" aria-label="Modulation scheme">
+            <button type="button" data-mod="am" aria-pressed="true">AM</button><button type="button" data-mod="fm" aria-pressed="false">FM</button><button type="button" data-mod="psk" aria-pressed="false">PSK</button>
+          </div>
+          <button class="btn btn--ghost btn--sm" type="button" data-listen aria-pressed="false">Listen</button>
+        </div>
+        <label class="ctl"><span>Carrier</span><input type="range" data-ctl="fc" min="14" max="32" step="0.5" value="20" autocomplete="off"></label>
+        <label class="ctl"><span>Depth</span><input type="range" data-ctl="depth" min="0.1" max="1" step="0.05" value="0.6" autocomplete="off"></label>
+        <dl class="lab__read">
+          <div><dt>Carrier</dt><dd data-out="fc"></dd></div>
+          <div><dt data-k="idx">Modulation index</dt><dd data-out="idx"></dd></div>
+          <div><dt data-k="bw">Bandwidth</dt><dd data-out="bw"></dd></div>
+        </dl>
+        <p class="lab__say" data-say></p>
+      </div>
+      <div class="lab__scr">
+        <canvas class="lab__scope" data-scope role="img" aria-label="Oscilloscope: the message and the modulated carrier over one millisecond"></canvas>
+        <canvas class="lab__spec" data-spectrum role="img" aria-label="Spectrum of the same signal from 0 to 48 kilohertz, with its bandwidth shaded"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="ar-h" data-wait>
+    <div class="wrap">
+      <div class="shead"><h2 class="h2" id="ar-h">What I work with</h2><p>No ratings. Each area points to the projects where I used it.</p></div>
+      <dl class="areas" data-bind="areas"></dl>
     </div>
   </section>
 </main>
-<script src="./vendor/lenis/lenis.min.js"></script>
 <script src="./assets/site.js"></script>
-<script src="./assets/blob.js" defer></script>
 <script src="./assets/scope.js" defer></script>
-<script src="./assets/system.js" defer></script>
-<script type="module">
-// the aircraft, its engine and model load only when the section approaches
-const sys = document.getElementById('sys');
-if (sys && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  // start as soon as the first screen has settled, so the aircraft is ready before you reach it;
-  // on a data-saving connection, wait until the section is near
-  let begun = false;
-  const begin = async () => {
-    if (begun) return; begun = true;
-    try { const m = await import('./assets/drone.js'); window.SysDrone = await m.start(document.getElementById('droneCanvas'), sys); sys.dispatchEvent(new Event('drone:ready')); }
-    catch (err) { sys.classList.add('sys--nodrone'); console.warn('[drone]', err); }
-  };
-  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); begin(); } }, { rootMargin: '1200px 0px' });
-  io.observe(sys);
-  if (!(navigator.connection && navigator.connection.saveData)) {
-    const idle = window.requestIdleCallback || (f => setTimeout(f, 400));
-    Site.ready(() => Site.afterIntro(() => setTimeout(() => idle(begin, { timeout: 1200 }), 900)));
-  }
-} else if (sys) sys.classList.add('sys--nodrone');
-</script>
+<script src="./assets/flight.js" defer></script>
 <script>
 // Old single-page links (#project/avion) now have their own pages.
 (function () {
   const m = /^#project\/(.+)$/.exec(location.hash);
+  if (m) addEventListener('pageswap', e => { if (e.viewTransition) e.viewTransition.skipTransition(); });
   if (m) location.replace('./project.html?p=' + encodeURIComponent(m[1]));
 })();
 Site.ready(C => {
-  const { $, $$, esc, rich, bind, row, feature, projects, reduced, fine, yearFor, splitKind } = Site;
-  const p = C.profile || {};
+  const { $, $$, esc, rich, bind, card, projects, reduced } = Site;
+  const p = C.profile || {}, ps = projects(), ms = C.milestones || [];
   const name = String(p.name || '').trim();
-  let i = 0;
-  const nameWords = name.split(/\s+/);
-  bind('name', nameWords.map((w, k) => `<span class="ln">${[...w].map(ch => `<span class="ch" style="--i:${i++}">${esc(ch)}</span>`).join('')}${k === nameWords.length - 1 ? `<span class="ch dot" style="--i:${i++}" aria-hidden="true">.</span>` : ''}</span>`).join(''));
-  bind('discipline', esc(p.discipline || ''));
-  bind('institution', esc(p.institution || ''));
-  bind('discipline-m', esc(p.discipline || '')); bind('institution-m', esc(p.institution || ''));
-  bind('location', esc(String(p.location || '').split(',').filter((s, k, a) => k === 0 || k === a.length - 1).join(',')));
-  bind('tagline', rich(p.tagline));
-  bind('about1', esc(p.about1).split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' '));
-  // currently: derived from education and the latest entries
-  const ms = (C.milestones || []).slice().sort((a, b) => String(b.when).localeCompare(String(a.when)));
-  const ed = (C.education || [])[0];
-  const exp = ms.find(m => /experience/i.test(m.kind || ''));
-  const rec = ms.find(m => /recognition/i.test(m.kind || '') && m.emphasis);
-  const nowRows = [
-    ed && ['Studying', `${ed.school.split(' ').map(w => w[0]).join('')}, ${(ed.detail || '').split('·')[0].trim()}`],
-    exp && ['Latest', exp.title],
-    rec && ['Result', `${rec.emphasis}, ${rec.title}`],
-    p.availability && ['Open to', p.availability.replace(/^Open to\s*/i, '').replace(/^./, c => c.toUpperCase())],
-  ].filter(Boolean);
-  bind('now', `<div class="now__h"><dt>Status</dt><dd><i></i>Currently</dd></div>` + nowRows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join(''));
+  if (name && name !== 'Dwij Vyas') { const h = $('#name'); h.setAttribute('aria-label', name); h.innerHTML = name.split(/\s+/).map((w, k, a) => `<span>${esc(w)}${k === a.length - 1 ? '<i>.</i>' : ''}</span>`).join(' '); }
+  if (p.tagline) bind('tagline', rich(p.tagline));
+  if (p.discipline) bind('discipline', esc(p.discipline));
+  if (p.institution) bind('institution', esc(p.institution));
+  if (p.location) bind('location', esc(p.location.split(',').filter((s, k, a) => k === 0 || k === a.length - 1).join(',')));
 
-  // key figures, all derived from content
-  const cpi = ed && /CPI\s*([\d.]+)\s*\/\s*(\d+)/i.exec(ed.detail || '');
-  const finals = (C.milestones || []).filter(m => /finalist/i.test(m.emphasis || '')).length;
-  const all = (C.domains || []).find(d => d.id === 'all');
-  const ps = projects();
-  const stats = [
-    cpi && [cpi[1], `CPI / ${cpi[2]}`, ed.school, 2],
-    [ps.length, 'Systems built', 'from discrete logic to flight', 0],
-    finals && [finals, `State ${finals === 1 ? 'final' : 'finals'}`, 'Robofest Gujarat', 0],
-    all && [all.skills.length, 'Tools & languages', 'across five disciplines', 0],
-  ].filter(Boolean);
-  bind('stats', stats.map(([v, l, d, dec], k) => `<div class="sheet__cell fade" style="--d:${k * 80}ms"><dt class="mono">${esc(l)}</dt><dd><b data-count="${esc(v)}" data-dec="${dec}">${esc(v)}</b><span>${esc(d)}</span></dd></div>`).join(''));
+  // the record: grade, then experience, then competition results, all from content.json
+  const ed = (C.education || [])[0], cpi = ed && /CPI\s*([\d.]+)\s*\/\s*(\d+)/i.exec(ed.detail || '');
+  const split = m => String(m.title || '').split(/\s+[—–]\s+/);
+  const exp = ms.filter(m => /experience/i.test(m.kind || '')).slice(0, 2).map(m => {
+    const [a, b] = split(m); return m.emphasis ? [`${m.emphasis}, ${a}`, `${b || ''}, ${m.when}`] : [a, `${b || ''}, ${m.when}`]; });
+  const fin = ms.filter(m => /finalist/i.test(m.emphasis || ''));
+  const rec = [
+    ...exp.reverse(),
+    fin.length && [`${fin.length > 1 ? 'Two-time finalist' : 'Finalist'}, Robofest Gujarat`, fin.map(m => m.when).sort().join(' and ')],
+    cpi && [`CPI ${cpi[1]} out of ${cpi[2]}`, ed.school],
+  ].filter(Boolean).slice(0, 4);
+  bind('record', rec.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b.replace(/^, /, ''))}</span></li>`).join(''));
 
-  // selected work: a feature, then an index of the rest
-  bind('workMeta', `${ps.length} projects · 2024 — ${new Date().getFullYear()}`);
-  // the featured project (chosen in the editor) leads; the rest follow in their order
-  const feat = ps.find(x => x.id === p.featured) || ps[0];
-  const rest = ps.filter(x => x !== feat);
-  bind('feature', feat ? feature(feat) : '');
-  bind('rows', rest.slice(0, 4).map((x, k) => row(x, k + 2)).join(''));
-  bind('allBtn', `View all ${ps.length} projects`);
-  const uavP = ps.filter(x => /avion|terra/i.test(x.title));
-  bind('uavLinks', uavP.map(x => `<a class="btn btn--ghost btn--sm" href="${Site.projectUrl(x.id)}">${esc(x.title)} case study</a>`).join(''));
-  bind('vbandLede', esc(`${ps.length} systems so far, each one designed, built and tested by hand.`));
+  // selected work: the project featured in the editor leads, the next four follow in their order
+  const feat = ps.find(x => x.id === p.featured) || ps[0], rest = ps.filter(x => x !== feat);
+  bind('lead', feat ? card(feat, { lead: true }) : '');
+  bind('duo', rest.slice(0, 4).map(x => card(x)).join(''));
+  bind('allBtn', `See all ${ps.length} projects`);
 
-  // film strip: one frame per project photo, in order, looped once for the scroll
-  const frames = [];
-  ps.forEach(x => (x.images || []).slice(0, 3).forEach(im => frames.push({ src: im.src, cap: im.caption || x.title, id: x.id, t: x.title })));
-  const strip = frames.map((f, k) => `<a class="strip__f" href="${Site.projectUrl(f.id)}" aria-label="${esc(f.t)}">${Site.tImg(f.src)}<span class="mono">${String(k + 1).padStart(2, '0')}</span></a>`).join('');
-  bind('strip', strip);
+  bind('areas', Site.areas());
 
-  // statement words fill in as you read; the hero has depth on scroll; the strip glides with it
-  const stage = $('#top'), heroName = $('#name'), heroImg = $('#heroPortrait'), heroFoot = $('#heroFoot'), st = $('#statement');
-  const reel = $('.strip__reel'), stripSec = $('.strip');
-  const words = $$('.w', st);
-  const hp = { x: 0, tx: 0 }; let lastN = 0;
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  function onScroll() {
-    const y = scrollY;
-    if (!reduced && y < innerHeight * 1.3) {
-      heroName.style.transform = `translate3d(${(-hp.x * 16).toFixed(1)}px, ${(y * 0.42).toFixed(1)}px, 0)`;
-      heroImg.style.transform = `translate3d(${(hp.x * 10).toFixed(1)}px, ${(y * 0.14).toFixed(1)}px, 0) scale(${(1 - Math.min(y / innerHeight, 1) * 0.04).toFixed(4)})`;
-      heroFoot.style.opacity = (1 - clamp(y / (innerHeight * 0.3))).toFixed(3);
-    }
-    const r = st.getBoundingClientRect();
-    const q = clamp((innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.35));
-    const n = Math.round(q * words.length);
-    if (n !== lastN) { for (let k = Math.min(n, lastN); k < Math.max(n, lastN); k++) words[k].classList.toggle('on', k < n); lastN = n; }
-    const vb = $('.vband .vbg');
-    if (vb && !reduced) { const b = vb.parentElement.getBoundingClientRect(); const t = clamp((innerHeight - b.top) / (innerHeight + b.height)); vb.style.transform = `translate3d(0,${((t - 0.5) * 14).toFixed(1)}%,0)`; }
-    if (reel && !reduced) {
-      const s = stripSec.getBoundingClientRect();
-      const t = clamp((innerHeight - s.top) / (innerHeight + s.height));
-      const max = Math.max(0, reel.scrollWidth - innerWidth);
-      reel.style.transform = `translate3d(${(-t * max).toFixed(1)}px,0,0)`;
-    }
-  }
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  if (fine && !reduced) {
-    stage.addEventListener('pointermove', e => { hp.tx = (e.clientX / innerWidth) * 2 - 1; });
-    stage.addEventListener('pointerleave', () => { hp.tx = 0; });
-    const drift = () => { const d = hp.tx - hp.x; if (Math.abs(d) > 0.001) { hp.x += d * 0.08; onScroll(); } requestAnimationFrame(drift); };
-    requestAnimationFrame(drift);
-  }
-  onScroll();
-  Site.afterIntro(() => { stage.classList.remove('pre'); stage.classList.add('go'); });
+  // AVION in 3D
+  const air = $('#air'), say = $('#airSay'), load = $('#airLoad'), note = $('#airNote');
+  const SAY = {
+    all: 'A quadcopter that carries a medikit or food parcel, finds a marked target and releases the parcel beside it. An operator approves every approach.',
+    see: 'A depth camera under the front rail sends colour and distance to a Raspberry Pi 4. OpenCV picks out the target by its colour, at 640 × 480 and 15 frames a second.',
+    fly: 'A Pixhawk 2.4.8 running ArduCopter keeps the aircraft stable. The Raspberry Pi tells it where to go over MAVLink, and it lands itself if that link goes quiet for three seconds.',
+    frame: 'Carbon-fibre tube held by joints and mounts we 3D-printed ourselves. In the CAD model the motors sit 563 mm apart across the diagonal.',
+  };
+  let model = null, view = 'all', busy = false;
+  const setView = v => {
+    view = v; say.textContent = SAY[v];
+    $$('[data-view]', air).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+    $$('.pin', air).forEach(q => q.classList.toggle('is-on', q.dataset.in === v));
+    if (model) model.view(v);
+  };
+  $('.air__tabs').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; setView(b.dataset.view); });
+  setView('all');
+  const get = async () => {
+    if (busy || model) return; busy = true; load.disabled = true; load.textContent = 'Loading…';
+    try {
+      const m = await import('./assets/airframe.js');
+      model = await m.start($('#airCanvas'), $('.air__pins'), reduced);
+      air.classList.add('air--on'); load.hidden = true; note.textContent = 'From the team’s CAD model; drag to turn it. The aircraft we fly has no propeller guards.'; model.view(view);
+    } catch (err) { console.warn('[airframe]', err); load.hidden = false; load.disabled = false; load.textContent = 'Try the 3D model again'; note.textContent = 'The 3D model did not load, so this is the drawing of it.'; busy = false; }
+  };
+  load.addEventListener('click', get);
+  // on a large screen with a normal connection it loads as you get near; otherwise you choose
+  const light = matchMedia('(max-width:900px)').matches || (navigator.connection && navigator.connection.saveData);
+  if (light) load.hidden = false;
+  else { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); get(); } }, { rootMargin: '300px 0px' }); io.observe(air); }
 });
 </script>
 </body>

@@ -1,13 +1,12 @@
 /* ─────────────────────────────────────────────────────────────
-   Dwij Vyas — shared site script
+   Dwij Vyas: shared site script
    Loads content (same precedence the /admin editor expects),
-   renders the shared header and contact block, and provides
-   helpers each page uses: Site.ready(fn), Site.esc, Site.cards …
+   renders the shared header and contact block, and provides the
+   helpers each page uses: Site.ready(fn), Site.esc, Site.card …
    ───────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const page = document.body.dataset.page || 'home';
 
   // ── content: 1. unpublished /admin draft, 2. cloud row, 3. content.json ──
@@ -47,6 +46,8 @@
   const safeHref = h => /^(https?:|mailto:|tel:|\.?\/|#)/i.test(String(h || '')) ? String(h) : '#';
   // small version of a project image for lists and previews; falls back to the original if there is none
   const thumb = src => { const m = /^(\.\/assets\/img\/)([^/]+\.webp)$/.exec(String(src || '')); return m ? `${m[1]}thumb/${m[2]}` : src; };
+  // full picture with its 720 px copy as the smaller choice; pictures without a copy use the original
+  const wImg = (src, alt, sizes, attrs) => `<img src="${esc(src)}"${thumb(src) !== src ? ` srcset="${esc(thumb(src))} 720w, ${esc(src)} 1280w" sizes="${sizes}" onerror="this.onerror=null;this.removeAttribute('srcset')"` : ''} alt="${esc(alt)}" ${attrs}>`;
   const tImg = (src, alt = '') => `<img src="${esc(thumb(src))}" data-full="${esc(src)}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${esc(alt)}" loading="lazy" decoding="async">`;
   const projectUrl = id => `./project.html?p=${encodeURIComponent(id)}`;
   const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
@@ -75,60 +76,47 @@
   const yearFor = x => { if (x.year) return String(x.year).trim(); const m = milestoneFor(x); return m && m.when ? String(m.when).trim() : ''; };
   const projects = () => (C.projects || []).filter(x => x && x.title && x.id);
 
-  // project card, used on Home and Work
-  function card(x, { wide = false, n = 0 } = {}) {
-    const im = (x.images || [])[0];
-    const cat = splitKind(x.kind)[0] || '';
-    const res = resultFor(x);
-    const ds = disciplinesOf(x).join('|');
+  // status: a short line from content.json ("Built and flown"). Open marker while it is not finished.
+  const statusTag = x => x.status ? `<span class="st${/\bnot\b|design|plan|concept|progress/i.test(x.status) ? ' st--open' : ''}">${esc(x.status)}</span>` : '';
+
+  // project card: picture, status, name, one line, disciplines. `lead` is the large first one.
+  function card(x, { lead = false } = {}) {
+    const im = (x.images || [])[0], res = resultFor(x), yr = yearFor(x);
+    const img = !im ? '' : lead ? wImg(im.src, im.caption || x.title, '(max-width:820px) 92vw, 60vw', 'loading="lazy" decoding="async"') : tImg(im.src, im.caption || x.title);
     return `
-    <a class="pcard${wide ? ' pcard--wide' : ''} fade" href="${projectUrl(x.id)}" data-d="${esc(ds)}">
-      <div class="pcard__img">${n ? `<span class="pcard__n">${String(n).padStart(2, '0')}</span>` : ''}${im ? tImg(im.src, im.caption || x.title) : ''}
-        <span class="pcard__go">${ARROW}</span></div>
-      <div class="pcard__body">
-        ${wide ? `<span class="pcard__cat">${esc(cat)}</span>` : ''}
-        <h3 class="pcard__t">${esc(x.title)}</h3>
-        ${!wide && cat ? `<span class="pcard__cat">${esc(cat)}</span>` : ''}
-        <p class="pcard__s">${esc(x.sub)}</p>
-        ${wide && x.desc ? `<p class="pcard__d">${esc(x.desc)}</p>` : ''}
-        ${res ? `<p class="pcard__res">${esc(res)}</p>` : ''}
+    <a class="pj${lead ? ' pj--lead' : ''}" href="${projectUrl(x.id)}">
+      <div class="pj__img">${img}</div>
+      <div class="pj__b">
+        <p class="facts">${statusTag(x)}${yr ? `<span>${esc(yr)}</span>` : ''}</p>
+        <h3 class="pj__t">${esc(x.title)}</h3>
+        <p class="pj__s">${esc(x.sub)}</p>
+        ${lead && x.desc ? `<p class="pj__d">${esc(x.desc)}</p>` : ''}
+        <p class="pj__k">${esc(res || splitKind(x.kind).join(', '))}</p>
       </div>
     </a>`;
   }
-
-  // editorial index row (home + work list view)
-  function row(x, n) {
-    const im = (x.images || [])[0];
-    const cat = splitKind(x.kind).slice(0, 2).join(' · ');
-    const res = resultFor(x), yr = yearFor(x);
+  // Work list row
+  function row(x) {
+    const im = (x.images || [])[0], res = resultFor(x), yr = yearFor(x);
     return `
-    <li class="row fade" data-d="${esc(disciplinesOf(x).join('|'))}">
-      <a class="row__a" href="${projectUrl(x.id)}" data-cursor="View" data-peek="${im ? esc(thumb(im.src)) : ''}" data-peek-full="${im ? esc(im.src) : ''}">
-        <span class="row__n mono">${String(n).padStart(2, '0')}</span>
-        <span class="row__t"><span class="row__title">${esc(x.title)}</span><span class="row__s">${esc(x.sub)}</span></span>
-        <span class="row__m mono">${esc(cat)}</span>
-        <span class="row__y mono">${esc(yr || '')}</span>
-        <span class="row__r">${res ? `<span class="mono">${esc(res)}</span>` : ''}<i>${ARROW}</i></span>
-        ${im ? `<span class="row__thumb">${tImg(im.src)}</span>` : ''}
+    <li data-d="${esc(disciplinesOf(x).join('|'))}">
+      <a class="wl__a" href="${projectUrl(x.id)}">
+        <div class="pj__img">${im ? tImg(im.src) : ''}</div>
+        <div><h3 class="pj__t">${esc(x.title)}</h3><p class="pj__s">${esc(x.sub)}</p></div>
+        <div class="wl__m">${statusTag(x)}${yr ? `<span>${esc(yr)}</span>` : ''}<span>${esc(splitKind(x.kind).join(', '))}</span>${res ? `<span>${esc(res)}</span>` : ''}</div>
       </a>
     </li>`;
   }
-  // the feature: one project, full width, image with a clip reveal
-  function feature(x) {
-    const im = (x.images || [])[0];
-    const res = resultFor(x), yr = yearFor(x);
-    return `
-    <a class="feat" href="${projectUrl(x.id)}" data-cursor="View">
-      <span class="feat__img rv"><span class="line"><span>${im ? `<img src="${esc(im.src)}" alt="${esc(im.caption || x.title)}" loading="lazy" decoding="async">` : ''}</span></span></span>
-      <span class="feat__body">
-        <span class="feat__meta mono"><span>01</span><span>${esc(splitKind(x.kind).slice(0, 2).join(' · '))}</span><span>${esc(yr || '')}</span></span>
-        <span class="feat__t">${esc(x.title)}</span>
-        <span class="feat__s">${esc(x.sub)}</span>
-        ${x.desc ? `<span class="feat__d">${esc(x.desc)}</span>` : ''}
-        ${res ? `<span class="feat__r mono">${esc(res)}</span>` : ''}
-      </span>
-    </a>`;
-  }
+
+  // skill areas from content.json, each with the projects that use them
+  const USED = {
+    embedded: /embedded|esp32|arduino|stm32|firmware/i, robotics: /robot|uav|drone|pixhawk|ardupilot|arducopter/i,
+    logic: /digital logic|cpu|digital electronics/i, software: /typescript|opencv|react|software|\bai\b/i, fab: /pcb|fusion|cad|3d print|easyeda|kicad/i,
+  };
+  const areas = () => (C.domains || []).filter(d => d.id !== 'all' && (d.skills || []).length).map(d => {
+    const by = USED[d.id] ? projects().filter(x => USED[d.id].test([x.kind, x.sub, ...(x.tech || [])].join(' '))).slice(0, 5) : [];
+    return `<div><dt>${esc(d.label)}</dt><dd>${d.skills.map(esc).join(', ')}</dd><dd>${by.map(x => `<a href="${projectUrl(x.id)}">${esc(x.title)}</a>`).join('')}</dd></div>`;
+  }).join('');
 
   // ── shared chrome: header + contact block ───────────────────────────
   function header() {
@@ -136,8 +124,8 @@
     return `
     <header class="hdr" id="hdr">
       <div class="pillnav">
-        <a class="pillnav__me" href="./" aria-label="Dwij Vyas, home">
-          <img src="./assets/avatar.webp" alt="" width="34" height="34"><span data-bind="mark">Dwij Vyas</span>
+        <a class="pillnav__me" href="./">
+          <img src="./assets/avatar.webp" alt="" width="36" height="36"><span data-bind="mark">Dwij Vyas</span><span class="sr">, home</span>
         </a>
         <nav class="nav" id="nav" aria-label="Main">
           <a href="./"${page === 'home' ? ' aria-current="page"' : ''}>Home</a>
@@ -145,74 +133,50 @@
           <a href="./about.html"${here === 'about' ? ' aria-current="page"' : ''}>About</a>
           <a href="#contact">Contact</a>
         </nav>
-        <span class="status" data-bind="status">Open to internships</span>
+        <span class="avl" data-bind="status">Open to internships</span>
         <a class="btn btn--primary btn--sm" href="./resume.html"${page === 'resume' ? ' aria-current="page"' : ''}>Résumé</a>
-        <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
+        <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
       </div>
     </header>`;
   }
   function contactBlock() {
     return `
-    <section class="contact" id="contact" aria-labelledby="contact-h">
-      <img class="vbg contact__v" src="./assets/video/assembly.jpg" alt="" loading="lazy" decoding="async" aria-hidden="true">
+    <footer class="contact" id="contact" aria-labelledby="contact-h">
       <div class="wrap">
-        <h2 class="contact__h rv" id="contact-h"><span class="line"><span>Let’s build</span></span><span class="line"><span>something real.</span></span></h2>
-        <p class="contact__intro" data-bind="contactIntro"></p>
-        <div class="contact__cta">
-          <a class="btn btn--accent" data-bind="mailBtn" href="mailto:dwijgvyas@gmail.com">Email me</a>
-          <button class="btn btn--ghost" type="button" data-copy aria-live="polite">Copy address</button>
-          <a class="btn btn--ghost" href="./resume.html">See my résumé</a>
+        <div class="contact__top">
+          <h2 id="contact-h">Let’s build something real.</h2>
+          <div>
+            <p class="contact__intro" data-bind="contactIntro"></p>
+            <div class="contact__cta">
+              <a class="btn btn--accent" data-bind="mailBtn" href="mailto:dwijgvyas@gmail.com">Email me</a>
+              <button class="btn btn--ghost" type="button" data-copy aria-live="polite">Copy address</button>
+              <a class="btn btn--ghost" href="./resume.html">See my résumé</a>
+            </div>
+          </div>
         </div>
         <div class="clinks" data-bind="clinks"></div>
-        <footer class="foot">
+        <div class="foot">
           <span data-bind="copyright">© Dwij Vyas</span>
-          <span><span data-bind="place"></span> · <span data-clock></span></span>
+          <span data-bind="place"></span>
           <nav aria-label="Footer"><a href="./">Home</a><a href="./work.html">Work</a><a href="./about.html">About</a><a href="./resume.html">Résumé</a></nav>
-          <span class="foot__tools"><button type="button" data-sound aria-pressed="true">Sound on</button><button type="button" data-keys aria-controls="keys">Keys ?</button><span class="mono">v3 — Nov 2026</span></span>
-        </footer>
+        </div>
       </div>
-      <p class="wordmark" aria-hidden="true" data-bind="wordmark">Dwij Vyas<span>.</span></p>
-    </section>
-    <div class="keys" id="keys" role="dialog" aria-label="Keyboard shortcuts" hidden>
-      <p class="keys__h">Keyboard</p>
-      <dl><div><dt><kbd>H</kbd></dt><dd>Home</dd></div><div><dt><kbd>W</kbd></dt><dd>Work</dd></div><div><dt><kbd>A</kbd></dt><dd>About</dd></div><div><dt><kbd>C</kbd></dt><dd>Contact</dd></div><div><dt><kbd>R</kbd></dt><dd>Résumé</dd></div><div><dt><kbd>?</kbd></dt><dd>This list</dd></div></dl>
-    </div>`;
+      <p class="wordmark" aria-hidden="true" data-bind="wordmark">Dwij Vyas<i>.</i></p>
+    </footer>`;
   }
   function lightbox() {
     return `
     <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
       <button class="lb__x" data-lb="close">Close</button>
-      <button class="lb__nav lb__prev" data-lb="prev" aria-label="Previous image"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="lb__nav lb__prev" data-lb="prev" aria-label="Previous image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <img id="lbImg" alt="">
       <p id="lbCap"></p>
-      <button class="lb__nav lb__next" data-lb="next" aria-label="Next image"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="lb__nav lb__next" data-lb="next" aria-label="Next image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>`;
   }
-  const INTRO_KEY = 'dwij.intro.v1';
-  let showIntro = false;
-  try { showIntro = !reduced && !sessionStorage.getItem(INTRO_KEY) && page === 'home'; } catch (e) {}
-  // loading screen: a scope trace that goes from bits, to a carrier, to the modulated signal
-  function bootTrace() {
-    const mid = 120, pts = [];
-    const bits = [1, 0, 1, 1, 0, 1, 0, 0], bw = 400 / bits.length;
-    let d = `M0,${mid + 46}`;
-    bits.forEach((b, i) => { const y = b ? mid - 46 : mid + 46; d += ` V${y} H${((i + 1) * bw).toFixed(1)}`; });
-    d += ` V${mid}`;
-    for (let x = 400; x <= 800; x += 2) pts.push([x, mid - Math.sin((x - 400) / 400 * Math.PI * 2 * 9) * 46]);
-    for (let x = 802; x <= 1200; x += 2) { const u = (x - 800) / 400; pts.push([x, mid - Math.sin(u * Math.PI * 2 * 9) * 46 * (0.55 + 0.45 * Math.cos(u * Math.PI * 2 * 1.5 + Math.PI)) / 1]); }
-    return d + pts.map(p => ` L${p[0]},${p[1].toFixed(1)}`).join('');
-  }
-  const intro = showIntro ? `<div class="boot" id="boot" aria-hidden="true">
-    <div class="boot__top mono"><span>Dwij Vyas</span><span id="bootS">Acquiring signal</span></div>
-    <div class="boot__scope">
-      <svg id="bootSvg" viewBox="0 0 1200 240" preserveAspectRatio="none"><path id="bootP" d="${bootTrace()}"/></svg>
-      <i id="bootDot"></i>
-      <p class="boot__lbl mono"><span>Bits</span><span>Carrier</span><span>Modulated</span></p>
-    </div>
-    <div class="boot__bot"><p class="boot__n"><span id="bootN">00</span><span>%</span></p><p class="mono">Electronics &amp; Communication Engineering</p></div>
-  </div>` : '';
-  document.body.insertAdjacentHTML('afterbegin', intro + '<a class="skip" href="#main">Skip to content</a>' + header() + '<div class="grain" aria-hidden="true"></div><div class="prog" aria-hidden="true"><i id="prog"></i></div>' + (fine && !reduced ? '<div class="cur" id="cur" aria-hidden="true"><i></i><span id="curL"></span></div>' : ''));
+  document.body.insertAdjacentHTML('afterbegin', '<a class="skip" href="#main">Skip to content</a>' + header());
   const main = $('#main');
+  main.tabIndex = -1;
   main.insertAdjacentHTML('afterend', contactBlock() + lightbox());
 
   function renderChrome() {
@@ -223,7 +187,7 @@
     bind('contactIntro', esc(p.availability ? `${p.availability}. Email is the quickest way to reach me.` : 'Email is the quickest way to reach me.'));
     bind('copyright', `© ${new Date().getFullYear()} ${esc(name)}`);
     bind('place', esc(p.location || ''));
-    bind('wordmark', `${esc(name)}<span>.</span>`);
+    bind('wordmark', `${esc(name)}<i>.</i>`);
     const K = { email: 'Email', linkedin: 'LinkedIn', phone: 'Phone', github: 'GitHub' };
     const mail = (C.contact || []).find(c => /^mailto:/i.test(c.href || ''));
     const mb = $('[data-bind="mailBtn"]'); if (mail && mb) mb.href = safeHref(mail.href);
@@ -235,174 +199,6 @@
   }
 
   // ── behaviour ────────────────────────────────────────────────────────
-  // smooth scroll
-  let lenis = null;
-  if (!reduced && window.Lenis) {
-    lenis = new Lenis({ lerp: 0.16, wheelMultiplier: 1.05 });
-    const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
-    requestAnimationFrame(raf);
-  }
-  document.addEventListener('click', e => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a || a.getAttribute('href').length < 2) return;
-    let el = null; try { el = document.querySelector(a.getAttribute('href')); } catch (err) {}
-    if (!el) return;
-    e.preventDefault();
-    if (lenis) lenis.scrollTo(el, { offset: -24 }); else el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-  });
-
-  // the preloader counts to 100 while the hero assets arrive, then lifts
-  const introWait = [];
-  let introDone = !showIntro;
-  function afterIntro(fn) { introDone ? fn() : introWait.push(fn); }
-  if (showIntro) {
-    document.body.classList.add('is-pre');
-    const n = $('#bootN'), pre = $('#boot'), path = $('#bootP'), svg = $('#bootSvg'), dot = $('#bootDot'), lbl = $$('.boot__lbl span'), t0 = performance.now(), D = 950;
-    const len = path.getTotalLength();
-    const finish = () => {
-      try { sessionStorage.setItem(INTRO_KEY, '1'); } catch (err) {}
-      pre.classList.add('is-done'); document.body.classList.remove('is-pre'); sfx('land');
-      introDone = true; introWait.forEach(f => f()); introWait.length = 0;
-      setTimeout(() => pre.remove(), 800);
-    };
-    const tick = now => {
-      const x = Math.min(1, (now - t0) / D), e = x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
-      n.textContent = String(Math.round(e * 100)).padStart(2, '0');
-      const p = path.getPointAtLength(e * len);
-      svg.style.clipPath = `inset(-10% ${(100 - p.x / 12).toFixed(2)}% -10% 0)`;
-      dot.style.left = (p.x / 12).toFixed(2) + '%'; dot.style.top = (p.y / 2.4).toFixed(2) + '%';
-      lbl.forEach((l, k) => l.classList.toggle('on', p.x >= k * 400));
-      if (x < 1) requestAnimationFrame(tick);
-      else { $('#bootS').textContent = 'Signal locked'; pre.classList.add('is-locked'); setTimeout(finish, 160); }
-    };
-    requestAnimationFrame(tick);
-  }
-
-  // reading progress hairline
-  const prog = $('#prog');
-  const onProg = () => { const h = document.documentElement; const m = h.scrollHeight - innerHeight; prog.style.transform = `scaleX(${m > 0 ? (scrollY / m).toFixed(4) : 0})`; };
-  addEventListener('scroll', onProg, { passive: true }); addEventListener('resize', onProg);
-
-  // cursor: a dot that grows into a label over links that ask for one
-  const cur = $('#cur');
-  if (cur) {
-    const lab = $('#curL'); let cx = 0, cy = 0, tx = 0, ty = 0, shown = false;
-    addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; if (!shown) { shown = true; cx = tx; cy = ty; cur.classList.add('is-on'); } }, { passive: true });
-    document.addEventListener('pointerover', e => { const a = e.target.closest('[data-cursor]'); if (a) { lab.textContent = a.dataset.cursor; cur.classList.add('is-label'); } });
-    document.addEventListener('pointerout', e => { if (e.target.closest('[data-cursor]') && !(e.relatedTarget && e.relatedTarget.closest('[data-cursor]'))) cur.classList.remove('is-label'); });
-    document.addEventListener('mouseleave', () => cur.classList.remove('is-on'));
-    document.addEventListener('mouseenter', () => cur.classList.add('is-on'));
-    const run = () => { cx += (tx - cx) * 0.22; cy += (ty - cy) * 0.22; cur.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`; requestAnimationFrame(run); };
-    requestAnimationFrame(run);
-  }
-
-  // smoke that trails the cursor. Two layers share one drawing: a faint haze, and a copy blended
-  // "lighten" so anything dark beneath it (type, most of all) takes the accent colour. Both layers
-  // are low-resolution and are switched off entirely whenever the trail has faded.
-  if (fine && !reduced) {
-    const S = 0.3, MAX = 90;
-    const lit = document.createElement('canvas'), haze = document.createElement('canvas');
-    lit.className = 'smoke smoke--lit'; haze.className = 'smoke smoke--haze';
-    lit.setAttribute('aria-hidden', 'true'); haze.setAttribute('aria-hidden', 'true');
-    document.body.append(haze, lit);
-    const lx = lit.getContext('2d'), hx = haze.getContext('2d');
-    const puff = document.createElement('canvas'); puff.width = puff.height = 96;
-    { const g = puff.getContext('2d'), rg = g.createRadialGradient(48, 48, 0, 48, 48, 48);
-      rg.addColorStop(0, 'rgba(240,86,39,1)'); rg.addColorStop(0.45, 'rgba(240,86,39,.45)'); rg.addColorStop(1, 'rgba(240,86,39,0)');
-      g.fillStyle = rg; g.fillRect(0, 0, 96, 96); }
-    const size = () => { lit.width = haze.width = Math.ceil(innerWidth * S); lit.height = haze.height = Math.ceil(innerHeight * S); };
-    size(); addEventListener('resize', size);
-    const ps = []; let px = -1, py = -1, live = false, tk = 0;
-    const frame = () => {
-      lx.clearRect(0, 0, lit.width, lit.height); hx.clearRect(0, 0, haze.width, haze.height);
-      tk += 0.05;
-      for (let i = ps.length - 1; i >= 0; i--) {
-        const p = ps[i];
-        p.x += p.vx + Math.sin(tk + p.s) * 0.12; p.y += p.vy; p.vx *= 0.95; p.vy = p.vy * 0.95 - 0.012;
-        p.r += p.g; p.a *= 0.955;
-        if (p.a < 0.012) { ps.splice(i, 1); continue; }
-        lx.globalAlpha = p.a; lx.drawImage(puff, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
-      }
-      hx.globalAlpha = 0.22; hx.drawImage(lit, 0, 0);
-      if (ps.length) requestAnimationFrame(frame);
-      else { live = false; lit.classList.remove('is-live'); haze.classList.remove('is-live'); }
-    };
-    addEventListener('pointermove', e => {
-      if (e.pointerType === 'touch') return;
-      const x = e.clientX * S, y = e.clientY * S;
-      if (px < 0) { px = x; py = y; }
-      const dx = x - px, dy = y - py, d = Math.hypot(dx, dy), n = Math.min(5, 1 + Math.floor(d / 5));
-      for (let k = 0; k < n && ps.length < MAX; k++) {
-        const t = (k + 1) / n;
-        ps.push({ x: px + dx * t, y: py + dy * t, vx: dx * 0.05 + (Math.random() - 0.5) * 0.5, vy: dy * 0.05 + (Math.random() - 0.5) * 0.5,
-          r: 9 + Math.random() * 7, g: 0.35 + Math.random() * 0.3, a: Math.min(0.85, 0.3 + d * 0.03), s: Math.random() * 6.28 });
-      }
-      px = x; py = y;
-      if (!live && ps.length) { live = true; lit.classList.add('is-live'); haze.classList.add('is-live'); requestAnimationFrame(frame); }
-    }, { passive: true });
-  }
-
-  // hover preview that follows the pointer over the index rows
-  function peek(root = document) {
-    if (!fine || reduced) return;
-    $$('.rows', root).forEach(list => {
-      if (list.dataset.peek) return; list.dataset.peek = '1';
-      const pk = document.createElement('li'); pk.className = 'peek'; pk.setAttribute('aria-hidden', 'true'); pk.innerHTML = '<img alt="" decoding="async">';
-      list.appendChild(pk);
-      const img = pk.firstChild; let px = 0, py = 0, tx = 0, ty = 0, on = false;
-      list.addEventListener('pointerover', e => { const a = e.target.closest('[data-peek]'); if (a && a.dataset.peek) { if (img.dataset.k !== a.dataset.peek) { img.dataset.k = a.dataset.peek; img.onerror = () => { img.onerror = null; img.src = a.dataset.peekFull; }; img.src = a.dataset.peek; } on = true; pk.classList.add('is-on'); } });
-      list.addEventListener('pointerleave', () => { on = false; pk.classList.remove('is-on'); });
-      list.addEventListener('pointermove', e => { const r = list.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; }, { passive: true });
-      const run = () => { if (on) { px += (tx - px) * 0.12; py += (ty - py) * 0.12; pk.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0) rotate(${((tx - px) * 0.04).toFixed(2)}deg)`; } requestAnimationFrame(run); };
-      requestAnimationFrame(run);
-    });
-  }
-
-  // the project image you click carries over into the case page's cover (cross-document view transition)
-  document.addEventListener('click', e => {
-    const a = e.target.closest('a[href*="project.html"]'); if (!a || reduced) return;
-    $$('[style*="view-transition-name"]').forEach(el => el.style.viewTransitionName = '');
-    const img = a.querySelector('img') || (a.dataset.peek && $('.peek.is-on img'));
-    if (img) img.style.viewTransitionName = 'cover';
-  });
-  addEventListener('pagereveal', e => { if (e.viewTransition) document.documentElement.classList.add('vt'); });
-
-  // ── sound: a quiet synthesized click set, off with one switch ──
-  const SFX_KEY = 'dwij.sound';
-  let sfxOn = true; try { sfxOn = localStorage.getItem(SFX_KEY) !== 'off'; } catch (e) {}
-  let sctx = null, gestured = false;
-  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { gestured = true; }, { once: true, passive: true }));
-  function sfx(kind) {
-    if (!sfxOn || reduced || !gestured) return;
-    try {
-      sctx = sctx || new (window.AudioContext || window.webkitAudioContext)();
-      if (sctx.state === 'suspended') sctx.resume();
-      const t = sctx.currentTime, o = sctx.createOscillator(), g = sctx.createGain();
-      const f = { tick: [1800, 0.018], click: [900, 0.035], land: [520, 0.12] }[kind] || [900, 0.03];
-      o.type = kind === 'land' ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f[0], t);
-      o.frequency.exponentialRampToValueAtTime(f[0] * 0.6, t + f[1]);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + f[1]);
-      o.connect(g); g.connect(sctx.destination); o.start(t); o.stop(t + f[1] + 0.02);
-    } catch (e) {}
-  }
-  document.addEventListener('click', e => {
-    if (e.target.closest('[data-sound]')) { sfxOn = !sfxOn; try { localStorage.setItem(SFX_KEY, sfxOn ? 'on' : 'off'); } catch (err) {} $$('[data-sound]').forEach(b => { b.setAttribute('aria-pressed', String(sfxOn)); b.textContent = sfxOn ? 'Sound on' : 'Sound off'; }); if (sfxOn) sfx('click'); return; }
-    if (e.target.closest('.seg button, .filters button, .views button')) sfx('tick');
-    else if (e.target.closest('a.btn, .nav a, .row__a, .feat, .pcard, .next__a')) sfx('click');
-  });
-
-  // ── keyboard shortcuts: H W A C, ? for the list ──
-  const KEYS = { h: './', w: './work.html', a: './about.html', c: '#contact', r: './resume.html' };
-  document.addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
-    const k = e.key.toLowerCase();
-    if (k === '?') { const h = $('#keys'); if (h) { h.hidden = !h.hidden; } return; }
-    if (k === 'escape') { const h = $('#keys'); if (h && !h.hidden) h.hidden = true; return; }
-    if (!KEYS[k] || $('#lb').classList.contains('is-open')) return;
-    if (KEYS[k].startsWith('#')) { const el = $(KEYS[k]); if (el) lenis ? lenis.scrollTo(el, { offset: -24 }) : el.scrollIntoView({ behavior: 'smooth' }); }
-    else location.href = KEYS[k];
-  });
-
   // copy the email address
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-copy]'); if (!b) return;
@@ -412,95 +208,39 @@
     setTimeout(() => { b.textContent = 'Copy address'; }, 1800);
   });
 
-  document.addEventListener('click', e => { if (e.target.closest('[data-keys]')) { const h = $('#keys'); h.hidden = !h.hidden; } else if (e.target.closest('#keys')) { $('#keys').hidden = true; } });
-  // sound switch reflects the stored choice
-  $$('[data-sound]').forEach(b => { b.setAttribute('aria-pressed', String(sfxOn)); b.textContent = sfxOn ? 'Sound on' : 'Sound off'; });
-
   // header hides on the way down, returns on the way up
   const hdr = $('#hdr'); let lastY = scrollY;
   addEventListener('scroll', () => {
     const y = scrollY;
-    if (y > lastY + 4 && y > 240 && !document.body.classList.contains('is-locked')) hdr.classList.add('is-hidden');
+    if (y > lastY + 4 && y > 240) hdr.classList.add('is-hidden');
     else if (y < lastY - 4 || y < 240) hdr.classList.remove('is-hidden');
     lastY = y;
   }, { passive: true });
 
   // mobile menu
   const nav = $('#nav'), mbtn = $('#menuBtn');
-  const setMenu = o => { nav.classList.toggle('is-open', o); mbtn.setAttribute('aria-expanded', o); mbtn.textContent = o ? 'Close' : 'Menu'; };
+  const setMenu = o => { nav.classList.toggle('is-open', o); mbtn.setAttribute('aria-expanded', String(o)); mbtn.textContent = o ? 'Close' : 'Menu'; };
   mbtn.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
   nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); mbtn.focus(); } });
+  document.addEventListener('pointerdown', e => { if (nav.classList.contains('is-open') && !e.target.closest('.hdr')) setMenu(false); });
 
-  // reveals, once each
-  const once = new IntersectionObserver(ents => ents.forEach(en => {
-    if (!en.isIntersecting) return;
-    once.unobserve(en.target);
-    en.target.classList.add('in');
-    if (en.target.dataset.count) countUp(en.target);
-  }), { rootMargin: '0px 0px -4% 0px' });
-  const observe = (root = document) => $$('.rv, .fade, [data-count]', root).forEach(el => once.observe(el));
-  function countUp(el) {
-    const to = parseFloat(el.dataset.count), dec = +el.dataset.dec || 0;
-    if (reduced || !isFinite(to)) return;
-    const t0 = performance.now();
-    const step = now => {
-      const x = Math.min(1, (now - t0) / 1400), e = 1 - Math.pow(1 - x, 4);
-      el.textContent = (to * e).toFixed(dec);
-      if (x < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
+  // the project picture you click carries over into the case page's cover (cross-document view transition)
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href*="project.html"]'); if (!a || reduced) return;
+    $$('[style*="view-transition-name"]').forEach(el => el.style.viewTransitionName = '');
+    $$('.case__cover img').forEach(i => i.style.viewTransitionName = 'none');
+    const img = a.querySelector('img'); if (img) img.style.viewTransitionName = 'cover';
+  });
 
-  // magnetic primary buttons
-  function magnetic(root = document) {
-    if (!fine || reduced) return;
-    $$('[data-magnetic]', root).forEach(b => {
-      b.addEventListener('pointermove', e => {
-        const r = b.getBoundingClientRect();
-        b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px, ${(e.clientY - r.top - r.height / 2) * 0.28}px)`;
-      });
-      b.addEventListener('pointerleave', () => { b.style.transform = ''; });
-    });
-  }
-
-  // background videos: load when near, play only while visible; poster only for reduced motion or data saver
-  function videos() {
-    const save = navigator.connection && navigator.connection.saveData;
-    $$('video[data-src]').forEach(v => {
-      if (reduced || save) return;
-      new IntersectionObserver(([en]) => {
-        if (en.isIntersecting) {
-          if (!v.src) { v.src = v.dataset.src; v.load(); }
-          const pl = v.play(); if (pl && pl.catch) pl.catch(() => {});
-        } else if (v.src) v.pause();
-      }, { rootMargin: '200px 0px' }).observe(v);
-    });
-  }
-
-  // once the page has settled, fetch the images further down (and the hover previews) so they are
-  // already there when you reach them, and let the browser prefetch the next page on hover
-  function warm() {
+  // let the browser prefetch the page behind a link you are about to follow
+  function prefetch() {
     if (navigator.connection && navigator.connection.saveData) return;
-    const idle = window.requestIdleCallback || (f => setTimeout(f, 300));
-    const go = () => idle(() => {
-      const urls = new Set();
-      $$('img[loading="lazy"]').forEach(i => urls.add(i.getAttribute('src')));
-      $$('a[data-peek]').forEach(a => a.dataset.peek && urls.add(a.dataset.peek));
-      [...urls].filter(Boolean).slice(0, 40).forEach(u => { const im = new Image(); im.decoding = 'async'; im.src = u; });
-    });
-    document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
     if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
       const s = document.createElement('script'); s.type = 'speculationrules';
       s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/admin*' } }, { not: { href_matches: '/*.pdf' } }] }, eagerness: 'moderate' }] });
       document.head.appendChild(s);
     }
-  }
-
-  // live local time
-  function clocks() {
-    const els = $$('[data-clock]');
-    const tick = () => { try { const v = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata', hour12: true }).format(new Date()) + ' IST'; els.forEach(c => c.textContent = v); } catch (e) {} };
-    tick(); setInterval(tick, 20000);
   }
 
   // lightbox
@@ -516,12 +256,10 @@
     if (!list || !list.length) return;
     lbList = list; lbReturn = document.activeElement;
     lb.hidden = false; lb.classList.add('is-open'); document.body.classList.add('is-locked');
-    if (lenis) lenis.stop();
     lbShow(i); $('.lb__x', lb).focus();
   }
   function lbClose() {
     lb.classList.remove('is-open'); lb.hidden = true; document.body.classList.remove('is-locked');
-    if (lenis) lenis.start();
     if (lbReturn) lbReturn.focus({ preventScroll: true });
   }
   lb.addEventListener('click', e => {
@@ -544,9 +282,9 @@
   const waiting = [];
   let loaded = false;
   window.Site = {
-    ready(fn) { if (!loaded) return void waiting.push(fn); fn(C); observe(); magnetic(); peek(); },
-    $, $$, esc, rich, bind, splitKind, linkLabel, ext, projectUrl, card, row, feature, projects, resultFor, disciplinesOf, DISCIPLINES, sfx,
-    observe, magnetic, lbOpen, reduced, fine, ARROW, yearFor, afterIntro, peek, safeHref, thumb, tImg,
+    ready(fn) { if (!loaded) return void waiting.push(fn); fn(C); },
+    $, $$, esc, rich, bind, splitKind, linkLabel, ext, projectUrl, card, row, areas, statusTag, projects, resultFor, disciplinesOf, DISCIPLINES,
+    lbOpen, reduced, yearFor, safeHref, thumb, tImg, wImg,
   };
   // content can arrive before the page's own script has registered, so wait for the document first
   const domReady = new Promise(res => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', res, { once: true }) : res());
@@ -554,9 +292,9 @@
     C = c; loaded = true;
     renderChrome();
     waiting.forEach(fn => { try { fn(C); } catch (e) { console.error(e); } });
-    observe(); magnetic(); clocks(); videos(); peek(); onProg(); warm();
-    // on touch screens a tap brings a film frame into colour; a second tap follows the link
-    if (!fine) document.addEventListener('click', e => { const f = e.target.closest('.strip__f'); if (f && !f.classList.contains('is-color')) { e.preventDefault(); $$('.strip__f.is-color').forEach(x => x.classList.remove('is-color')); f.classList.add('is-color'); } });
+    document.body.classList.add('is-loaded');
+    if (location.hash.length > 1) { let el = null; try { el = document.querySelector(location.hash); } catch (e) {} if (el) el.scrollIntoView(); }
+    prefetch();
     if (draft) {
       const d = document.createElement('p'); d.className = 'draft';
       d.textContent = 'Showing your unpublished draft from the editor';
@@ -564,6 +302,7 @@
     }
   }).catch(err => {
     console.error(err);
-    main.insertAdjacentHTML('afterbegin', '<p class="wrap" style="padding:160px 0 40px">Content could not be loaded. Refresh the page to try again.</p>');
+    document.body.classList.add('is-loaded');
+    main.insertAdjacentHTML('afterbegin', '<p class="wrap" style="padding-top:160px">The content did not load. Check your connection and refresh the page.</p>');
   });
 })();
