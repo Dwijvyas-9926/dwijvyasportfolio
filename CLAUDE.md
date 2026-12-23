@@ -6,20 +6,23 @@ Every push to `main` goes live in about a minute. Any other branch gets a previe
 ## Files
 - `index.html` (home), `work.html`, `about.html`, `project.html?p=<id>` (case study), `resume.html`, `404.html`.
   Each page is plain HTML with a short page script; all read `content.json` at load through `assets/site.js`.
-- `assets/site.js` — shared: content loading (admin draft → cloud row → `content.json`), header + contact block, project rows/cards, preloader, cursor, sound, shortcuts, lightbox, helpers (`Site.esc`, `Site.safeHref`, `Site.row`, `Site.card`, `Site.feature`…).
-- `assets/site.css` — the whole design system. Palette: off-white `#F3F2EF`, ink `#111214`, one accent `#F05627`. Type: Barlow Condensed (display), Barlow (text), Archivo (name/wordmark), Bench Mono — a subset of Liberation Mono, renamed as the OFL requires (data labels only).
-- `assets/blob.js` — hero liquid-crystal shader. `assets/scope.js` — the modulator (oscilloscope + Listen). `assets/drone.js` + `assets/system.js` — the annotated AERONEX airframe section (`assets/aeronex.glb`, three.js in `vendor/three`).
-- `assets/img/<project>-<n>.webp` — project images (max 1280 px wide), each with a 720 px copy of the same name in `assets/img/thumb/` (used by `Site.tImg` / `Site.thumb` for lists, strip and previews; falls back to the original if missing). `assets/video/*.mp4` — background clips (Mixkit free licence).
+- `assets/site.js` — shared: content loading (admin draft → cloud row → `content.json`), header + contact block, project cards and rows, skill areas, mobile menu, lightbox, helpers (`Site.esc`, `Site.safeHref`, `Site.row`, `Site.card`, `Site.areas`, `Site.wImg`…).
+- `assets/site.css` — the whole design system, described in `AUDIT/DESIGN_SYSTEM.md`. Palette: off-white `#F3F2EF`, ink `#111214`, one accent `#F05627`. Type: Barlow Condensed (headings), Barlow (text), Archivo (name and wordmark; `Archivo-name.woff2` holds one weight and width), Bench Mono — a subset of Liberation Mono, renamed as the OFL requires (chart numbers only).
+- `assets/airframe.js` — AVION in 3D (`assets/avion.glb`, the team's own CAD model; three.js in `vendor/three`). Draws only when something changes. `assets/avion-iso.webp` is its still image, `assets/avion-plan.webp` the drawing in the hero.
+- `assets/flight.js` — replay of one recorded approach from `assets/data/avion-approach.json`. Recorded data only: never add made-up samples.
+- `assets/scope.js` — the modulator: AM, FM and PSK with their spectra, and Listen.
+- `assets/img/<project>-<n>.webp` — project images (max 1280 px wide), each with a 720 px copy of the same name in `assets/img/thumb/` (used by `Site.tImg` / `Site.wImg` for lists and small screens; falls back to the original if missing). `assets/video/` — the AERONEX film.
 - `admin.html` — browser-only content editor at `/admin`. Publishes by committing `content.json` to this repo via the GitHub API.
-- `content.json` — **single source of truth for all content.** Keys: `profile`, `contact`, `education`, `milestones`, `projects`, `domains`. Project images are `{ src, caption }` where `src` is a path under `assets/img/` (the editor may add new ones as data URIs; both work). A project may carry `chapters: [{ title, text, image }]` (image = 1-based index into its `images`) for a chaptered case study. Optional `year` (shown when no milestone names the project) and `video: { src, poster, caption }` (a film on the case study; files in `assets/video/`).
+- `content.json` — **single source of truth for all content.** Keys: `profile`, `contact`, `education`, `milestones`, `projects`, `domains`. Project images are `{ src, caption }` where `src` is a path under `assets/img/` (the editor may add new ones as data URIs; both work). A project may carry `chapters: [{ title, text, image }]` (image = 1-based index into its `images`) for a chaptered case study. Optional `status` ("Built and flown"; words such as not, design, plan or concept give it an open marker), `year` (shown when no milestone names the project) and `video: { src, poster, caption }` (a film on the case study; files in `assets/video/`).
 - `vercel.json` — clean URLs, security headers, `no-cache` on `content.json`, `noindex` on `/admin.html`. Keep these.
 - `Dwij_Vyas_Resume.pdf` (rebuilt automatically by `.github/workflows/resume.yml`; locally: `python3 tools/build_resume.py`), `og-image.jpg`, `favicon.ico` + `assets/favicon-*.png`, `robots.txt`, `sitemap.xml`.
 - `README.md` (for people, with `docs/home.jpg`), `CREDITS.md` (third-party licences), `tools/` (résumé builder and its fonts), `.vercelignore` (keeps these out of the deployment).
 
 ## Performance rules
 - Every page starts `window.__content = fetch('./content.json')` in its `<head>`; `assets/site.js` waits for it and for DOMContentLoaded before rendering. Keep both.
-- No `backdrop-filter` and no always-running CSS animation on full-screen layers. The only `mix-blend-mode` is the cursor smoke (`.smoke--lit`), which is low-resolution and removed from rendering whenever its trail has faded.
-- Below-the-fold images use `loading="lazy"`; `warm()` in `site.js` preloads them at idle. The home page modulepreloads three.js at low priority; the model is fetched by `drone.js` when the airframe scene starts after the hero intro.
+- No `backdrop-filter`, no blend modes, and no animation that runs without the visitor acting (the hero drawing opening once is the exception; the modulator moves only while Listen is on).
+- `[data-wait]` keeps parts that need `content.json` out of the layout until it arrives. Use it for new ones, or the page will jump.
+- Below-the-fold images use `loading="lazy"`. The 3D model loads near its section on large screens, and only on request on phones or with data saving on.
 
 ## How to make changes
 - **Content** (projects, text, education, milestones, links, chapters): edit `content.json` only. Never hard-code content into the pages.

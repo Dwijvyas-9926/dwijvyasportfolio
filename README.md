@@ -2,7 +2,7 @@
 
 **Live:** https://dwijvyasportfolio.vercel.app
 
-[![The landing page: the name set large behind a portrait, with discipline and location plates](docs/home.jpg)](https://dwijvyasportfolio.vercel.app)
+[![The landing page: the name set large behind a portrait, with a line drawing of the AVION drone](docs/home.jpg)](https://dwijvyasportfolio.vercel.app)
 
 Portfolio of Dwij Vyas, Electronics & Communication Engineering undergraduate at Birla Vishvakarma Mahavidyalaya. It covers hardware and the software that runs it: rescue drones, a breadboard 4-bit microprocessor, embedded AI, and the AERONEX ground station.
 
@@ -14,8 +14,8 @@ The site is plain HTML, CSS and JavaScript with no build step and no framework. 
 
 | Route | File | What it is |
 |---|---|---|
-| `/` | `index.html` | Home: hero, key figures, introduction, a working AM/FM/PSK modulator you can listen to, the AVION airframe annotated part by part, footage, a film strip of project photographs, selected work |
-| `/work` | `work.html` | Every project, as a numbered list or a grid, filterable by discipline |
+| `/` | `index.html` | Home: introduction, record, selected work, AVION in 3D, a recorded flight, an AM/FM/PSK modulator you can listen to, skills |
+| `/work` | `work.html` | Every project with its status, filterable by discipline |
 | `/project?p=<id>` | `project.html` | One case study: overview, specifications, optional chapters, gallery, next project |
 | `/about` | `about.html` | Education, timeline, skills |
 | `/resume` | `resume.html` | Online résumé built from `content.json`, printable, with the PDF |
@@ -32,23 +32,22 @@ The site is plain HTML, CSS and JavaScript with no build step and no framework. 
 ├── vercel.json             clean URLs, security headers, caching rules
 ├── assets/
 │   ├── site.css            the design system
-│   ├── site.js             shared behaviour: content loading, header, contact, lists, cursor, sound, shortcuts
-│   ├── blob.js             hero glass shader (WebGL)
-│   ├── scope.js            modulator: oscilloscope and audio
-│   ├── drone.js            AVION airframe scene (three.js)
-│   ├── system.js           chapter stepping and part callouts for the airframe
-│   ├── aeronex.glb         airframe model
+│   ├── site.js            shared behaviour: content loading, header, contact, lists, lightbox
+│   ├── airframe.js        AVION in 3D (three.js), with avion.glb and its line drawings
+│   ├── flight.js          replay of a recorded approach, from data/avion-approach.json
+│   ├── scope.js           modulator: oscilloscope, spectrum and audio
 │   ├── img/                project photographs (WebP, max 1280 px wide)
-│   │   └── thumb/          720 px versions for lists, the film strip and hover previews
-│   ├── video/              background footage
+│   │   └── thumb/          720 px versions for lists and small screens
+│   ├── video/              the AERONEX film
 │   └── favicon-32.png, favicon-192.png, apple-touch-icon.png, avatar.webp, portrait-hero.webp
 ├── fonts/                  self-hosted WOFF2 fonts and their licence (OFL.txt)
-├── vendor/                 three.js and Lenis, with their licences
+├── vendor/                 three.js, with its licence
 ├── tools/build_resume.py   builds Dwij_Vyas_Resume.pdf from content.json (fonts in tools/fonts)
 ├── docs/home.jpg           screenshot used in this README
 ├── Dwij_Vyas_Resume.pdf, og-image.jpg, favicon.ico, robots.txt, sitemap.xml
 ├── CLAUDE.md               working notes for AI coding agents
-├── CREDITS.md              third-party software, fonts and footage
+├── AUDIT/                  the December 2026 audit: findings, design system, measurements
+├── CREDITS.md              third-party software and fonts
 └── .vercelignore           keeps docs, tools and these notes out of the deployed site
 ```
 
@@ -87,15 +86,13 @@ Vercel project `dwijvyasportfolio`, connected to this repository with no framewo
 ## Accessibility and performance
 
 - Every animation has a still alternative under `prefers-reduced-motion`.
-- `content.json` (about 16 KB) is requested while the HTML is still parsing, so text appears within the first second.
-- Lists, the film strip and hover previews use 720 px thumbnails; images further down the page are fetched in the background once the first screen has settled, so they are already there when you scroll to them.
-- The 3D engine and airframe model download at low priority from the start and are compiled before the section is reached.
-- WebGL scenes pause when off-screen and step down in quality, then to a still frame, on slow devices.
-- Fonts, libraries, images and video are served with long cache lifetimes; the next page is prefetched when a link is hovered.
-- Keyboard: `H` home, `W` work, `A` about, `C` contact, `R` résumé, `?` for the list.
+- `content.json` is requested while the HTML is still parsing; parts that need it stay out of the layout until it arrives, so nothing jumps.
+- Phones get 720 px pictures. The 3D model (about 0.8 MB) loads on phones only when asked for.
+- The 3D scene draws only when it is turned, and the modulator moves only while its sound is on.
+- Measured results are in [AUDIT/FINAL_QA_REPORT.md](AUDIT/FINAL_QA_REPORT.md).
 
 ## Credits
 
-Third-party code, fonts and footage are listed with their licences in [CREDITS.md](CREDITS.md).
+Third-party code and fonts are listed with their licences in [CREDITS.md](CREDITS.md).
 
 All other content (text, photographs, project material and the airframe model) © Dwij Vyas. All rights reserved.
