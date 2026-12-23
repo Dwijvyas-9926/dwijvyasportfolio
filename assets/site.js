@@ -213,7 +213,7 @@
     </div>
     <div class="boot__bot"><p class="boot__n"><span id="bootN">00</span><span>%</span></p><p class="mono">Electronics &amp; Communication Engineering</p></div>
   </div>` : '';
-  document.body.insertAdjacentHTML('afterbegin', intro + '<a class="skip" href="#main">Skip to content</a>' + header() + '<div class="grain" aria-hidden="true"></div><div class="prog" aria-hidden="true"><i id="prog"></i></div>' + (fine && !reduced ? '<div class="cur-g" id="curG" aria-hidden="true"></div><div class="cur" id="cur" aria-hidden="true"><i></i><span id="curL"></span></div>' : ''));
+  document.body.insertAdjacentHTML('afterbegin', intro + '<a class="skip" href="#main">Skip to content</a>' + header() + '<div class="grain" aria-hidden="true"></div><div class="prog" aria-hidden="true"><i id="prog"></i></div>' + (fine && !reduced ? '<div class="cur" id="cur" aria-hidden="true"><i></i><span id="curL"></span></div>' : ''));
   const main = $('#main');
   main.insertAdjacentHTML('afterend', contactBlock() + lightbox());
 
@@ -285,50 +285,17 @@
   const onProg = () => { const h = document.documentElement; const m = h.scrollHeight - innerHeight; prog.style.transform = `scaleX(${m > 0 ? (scrollY / m).toFixed(4) : 0})`; };
   addEventListener('scroll', onProg, { passive: true }); addEventListener('resize', onProg);
 
-  // cursor: a dot that grows into a label over links that ask for one, inside a drop of clear crystal
-  // that trails it a little and stretches with speed. The loop stops once both have caught up.
+  // cursor: a dot that grows into a label over links that ask for one
   const cur = $('#cur');
   if (cur) {
-    const lab = $('#curL'), glass = $('#curG');
-    let cx = 0, cy = 0, gx = 0, gy = 0, tx = 0, ty = 0, sc = 1, ts = 1, shown = false, going = false;
-    lens(glass);
-    const run = () => {
-      cx += (tx - cx) * 0.22; cy += (ty - cy) * 0.22;
-      const dx = (tx - gx) * 0.17, dy = (ty - gy) * 0.17; gx += dx; gy += dy; sc += (ts - sc) * 0.2;
-      const st = Math.min(0.2, Math.hypot(dx, dy) * 0.007), an = Math.atan2(dy, dx);
-      cur.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`;
-      glass.style.transform = `translate3d(${gx.toFixed(1)}px,${gy.toFixed(1)}px,0) rotate(${an.toFixed(3)}rad) scale(${(sc * (1 + st)).toFixed(3)},${(sc * (1 - st)).toFixed(3)}) rotate(${(-an).toFixed(3)}rad)`;
-      if (Math.abs(tx - gx) + Math.abs(ty - gy) + Math.abs(tx - cx) + Math.abs(ty - cy) > 0.2 || Math.abs(ts - sc) > 0.004) requestAnimationFrame(run); else going = false;
-    };
-    const kick = () => { if (!going) { going = true; requestAnimationFrame(run); } };
-    const seen = on => { cur.classList.toggle('is-on', on); glass.classList.toggle('is-on', on); };
-    addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; if (!shown) { shown = true; cx = gx = tx; cy = gy = ty; seen(true); } kick(); }, { passive: true });
-    document.addEventListener('pointerover', e => {
-      const a = e.target.closest('[data-cursor]'); if (a) { lab.textContent = a.dataset.cursor; cur.classList.add('is-label'); }
-      ts = a ? 1.12 : e.target.closest('a,button,input,select,summary') ? 0.72 : 1; kick();
-    });
+    const lab = $('#curL'); let cx = 0, cy = 0, tx = 0, ty = 0, shown = false;
+    let going = false;
+    const run = () => { cx += (tx - cx) * 0.22; cy += (ty - cy) * 0.22; cur.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`; if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.1) requestAnimationFrame(run); else going = false; };
+    addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; if (!shown) { shown = true; cx = tx; cy = ty; cur.classList.add('is-on'); } if (!going) { going = true; requestAnimationFrame(run); } }, { passive: true });
+    document.addEventListener('pointerover', e => { const a = e.target.closest('[data-cursor]'); if (a) { lab.textContent = a.dataset.cursor; cur.classList.add('is-label'); } });
     document.addEventListener('pointerout', e => { if (e.target.closest('[data-cursor]') && !(e.relatedTarget && e.relatedTarget.closest('[data-cursor]'))) cur.classList.remove('is-label'); });
-    let rest = 1;
-    addEventListener('pointerdown', () => { rest = ts; ts *= 0.84; kick(); }, { passive: true });
-    addEventListener('pointerup', () => { ts = rest; kick(); }, { passive: true });
-    document.addEventListener('mouseleave', () => seen(false));
-    document.addEventListener('mouseenter', () => seen(true));
-  }
-  // real refraction where the browser can bend what is behind an element (Chromium); elsewhere the
-  // drop keeps only its soft light
-  function lens(el) {
-    if (!(navigator.userAgentData && navigator.userAgentData.brands.some(b => b.brand === 'Chromium'))) return;
-    const D = 104, N = D * 2, c = document.createElement('canvas'); c.width = c.height = N;
-    const g = c.getContext('2d'), im = g.createImageData(N, N);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const u = (x + 0.5) / N * 2 - 1, v = (y + 0.5) / N * 2 - 1, r = Math.hypot(u, v), i = (y * N + x) * 4;
-      // magnifies in the middle and eases to nothing at the boundary, so no edge shows
-      const k = r < 1 ? Math.pow(1 - r * r, 2) * 3.3 : 0;
-      im.data[i] = 127.5 - u * k * 127; im.data[i + 1] = 127.5 - v * k * 127; im.data[i + 2] = 128; im.data[i + 3] = 255;
-    }
-    g.putImageData(im, 0, 0);
-    document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="curLens" x="0" y="0" width="${D}" height="${D}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${c.toDataURL()}" x="0" y="0" width="${D}" height="${D}" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="15" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="0.4"/></filter></svg>`);
-    el.classList.add('cur-g--lens');
+    document.addEventListener('mouseleave', () => cur.classList.remove('is-on'));
+    document.addEventListener('mouseenter', () => cur.classList.add('is-on'));
   }
 
   // hover preview that follows the pointer over the index rows

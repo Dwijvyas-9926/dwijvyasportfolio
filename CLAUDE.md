@@ -18,7 +18,7 @@ Every push to `main` goes live in about a minute. Any other branch gets a previe
 
 ## Performance rules
 - Every page starts `window.__content = fetch('./content.json')` in its `<head>`; `assets/site.js` waits for it and for DOMContentLoaded before rendering. Keep both.
-- No `backdrop-filter` and no always-running CSS animation on full-screen layers. The one exception is the edgeless crystal drop around the cursor (`.cur-g`, 104 px; `lens()` in `site.js`), which magnifies what is under it in Chromium and is only a soft light elsewhere. Cursor-driven loops (`craft.js`, the cursor dot, the hero parallax) stop as soon as they settle; keep it that way.
+- No `backdrop-filter` and no always-running CSS animation on full-screen layers. Cursor-driven loops (`craft.js`, the cursor dot, the hero parallax) stop as soon as they settle; keep it that way.
 - Below-the-fold images use `loading="lazy"`; `warm()` in `site.js` preloads them after the first interaction. The airframe scene's files are fetched once the home page has settled, and it starts after the first scroll, move or key press.
 
 ## How to make changes
