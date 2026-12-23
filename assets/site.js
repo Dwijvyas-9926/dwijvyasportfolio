@@ -113,20 +113,22 @@
       </a>
     </li>`;
   }
-  // the feature: one project, full width, image with a clip reveal
-  function feature(x) {
-    const im = (x.images || [])[0];
-    const res = resultFor(x), yr = yearFor(x);
+  // selected work on the home page: picture, how far it has got, name, one line. `lead` is the large first one.
+  const statusTag = x => x.status ? `<span class="st${/\bnot\b|design|plan|concept|progress/i.test(x.status) ? ' st--open' : ''}">${esc(x.status)}</span>` : '';
+  const wImg = (src, alt, sizes, attrs) => `<img src="${esc(src)}"${thumb(src) !== src ? ` srcset="${esc(thumb(src))} 720w, ${esc(src)} 1280w" sizes="${sizes}" onerror="this.onerror=null;this.removeAttribute('srcset')"` : ''} alt="${esc(alt)}" ${attrs}>`;
+  function pick(x, { lead = false } = {}) {
+    const im = (x.images || [])[0], res = resultFor(x), yr = yearFor(x);
+    const img = !im ? '' : lead ? wImg(im.src, im.caption || x.title, '(max-width:820px) 92vw, 60vw', 'loading="lazy" decoding="async"') : tImg(im.src, im.caption || x.title);
     return `
-    <a class="feat" href="${projectUrl(x.id)}" data-cursor="View">
-      <span class="feat__img rv"><span class="line"><span>${im ? `<img src="${esc(im.src)}" alt="${esc(im.caption || x.title)}" loading="lazy" decoding="async">` : ''}</span></span></span>
-      <span class="feat__body">
-        <span class="feat__meta mono"><span>01</span><span>${esc(splitKind(x.kind).slice(0, 2).join(' · '))}</span><span>${esc(yr || '')}</span></span>
-        <span class="feat__t">${esc(x.title)}</span>
-        <span class="feat__s">${esc(x.sub)}</span>
-        ${x.desc ? `<span class="feat__d">${esc(x.desc)}</span>` : ''}
-        ${res ? `<span class="feat__r mono">${esc(res)}</span>` : ''}
-      </span>
+    <a class="pj${lead ? ' pj--lead' : ''}" href="${projectUrl(x.id)}" data-cursor="View">
+      <div class="pj__img">${img}</div>
+      <div class="pj__b">
+        <p class="facts">${statusTag(x)}${yr ? `<span>${esc(yr)}</span>` : ''}</p>
+        <h3 class="pj__t">${esc(x.title)}</h3>
+        <p class="pj__s">${esc(x.sub)}</p>
+        ${lead && x.desc ? `<p class="pj__d">${esc(x.desc)}</p>` : ''}
+        <p class="pj__k">${esc(res || splitKind(x.kind).join(', '))}</p>
+      </div>
     </a>`;
   }
 
@@ -287,59 +289,13 @@
   const cur = $('#cur');
   if (cur) {
     const lab = $('#curL'); let cx = 0, cy = 0, tx = 0, ty = 0, shown = false;
-    addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; if (!shown) { shown = true; cx = tx; cy = ty; cur.classList.add('is-on'); } }, { passive: true });
+    let going = false;
+    const run = () => { cx += (tx - cx) * 0.22; cy += (ty - cy) * 0.22; cur.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`; if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.1) requestAnimationFrame(run); else going = false; };
+    addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; if (!shown) { shown = true; cx = tx; cy = ty; cur.classList.add('is-on'); } if (!going) { going = true; requestAnimationFrame(run); } }, { passive: true });
     document.addEventListener('pointerover', e => { const a = e.target.closest('[data-cursor]'); if (a) { lab.textContent = a.dataset.cursor; cur.classList.add('is-label'); } });
     document.addEventListener('pointerout', e => { if (e.target.closest('[data-cursor]') && !(e.relatedTarget && e.relatedTarget.closest('[data-cursor]'))) cur.classList.remove('is-label'); });
     document.addEventListener('mouseleave', () => cur.classList.remove('is-on'));
     document.addEventListener('mouseenter', () => cur.classList.add('is-on'));
-    const run = () => { cx += (tx - cx) * 0.22; cy += (ty - cy) * 0.22; cur.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`; requestAnimationFrame(run); };
-    requestAnimationFrame(run);
-  }
-
-  // smoke that trails the cursor. Two layers share one drawing: a faint haze, and a copy blended
-  // "lighten" so anything dark beneath it (type, most of all) takes the accent colour. Both layers
-  // are low-resolution and are switched off entirely whenever the trail has faded.
-  if (fine && !reduced) {
-    const S = 0.3, MAX = 90;
-    const lit = document.createElement('canvas'), haze = document.createElement('canvas');
-    lit.className = 'smoke smoke--lit'; haze.className = 'smoke smoke--haze';
-    lit.setAttribute('aria-hidden', 'true'); haze.setAttribute('aria-hidden', 'true');
-    document.body.append(haze, lit);
-    const lx = lit.getContext('2d'), hx = haze.getContext('2d');
-    const puff = document.createElement('canvas'); puff.width = puff.height = 96;
-    { const g = puff.getContext('2d'), rg = g.createRadialGradient(48, 48, 0, 48, 48, 48);
-      rg.addColorStop(0, 'rgba(240,86,39,1)'); rg.addColorStop(0.45, 'rgba(240,86,39,.45)'); rg.addColorStop(1, 'rgba(240,86,39,0)');
-      g.fillStyle = rg; g.fillRect(0, 0, 96, 96); }
-    const size = () => { lit.width = haze.width = Math.ceil(innerWidth * S); lit.height = haze.height = Math.ceil(innerHeight * S); };
-    size(); addEventListener('resize', size);
-    const ps = []; let px = -1, py = -1, live = false, tk = 0;
-    const frame = () => {
-      lx.clearRect(0, 0, lit.width, lit.height); hx.clearRect(0, 0, haze.width, haze.height);
-      tk += 0.05;
-      for (let i = ps.length - 1; i >= 0; i--) {
-        const p = ps[i];
-        p.x += p.vx + Math.sin(tk + p.s) * 0.12; p.y += p.vy; p.vx *= 0.95; p.vy = p.vy * 0.95 - 0.012;
-        p.r += p.g; p.a *= 0.955;
-        if (p.a < 0.012) { ps.splice(i, 1); continue; }
-        lx.globalAlpha = p.a; lx.drawImage(puff, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
-      }
-      hx.globalAlpha = 0.22; hx.drawImage(lit, 0, 0);
-      if (ps.length) requestAnimationFrame(frame);
-      else { live = false; lit.classList.remove('is-live'); haze.classList.remove('is-live'); }
-    };
-    addEventListener('pointermove', e => {
-      if (e.pointerType === 'touch') return;
-      const x = e.clientX * S, y = e.clientY * S;
-      if (px < 0) { px = x; py = y; }
-      const dx = x - px, dy = y - py, d = Math.hypot(dx, dy), n = Math.min(5, 1 + Math.floor(d / 5));
-      for (let k = 0; k < n && ps.length < MAX; k++) {
-        const t = (k + 1) / n;
-        ps.push({ x: px + dx * t, y: py + dy * t, vx: dx * 0.05 + (Math.random() - 0.5) * 0.5, vy: dy * 0.05 + (Math.random() - 0.5) * 0.5,
-          r: 9 + Math.random() * 7, g: 0.35 + Math.random() * 0.3, a: Math.min(0.85, 0.3 + d * 0.03), s: Math.random() * 6.28 });
-      }
-      px = x; py = y;
-      if (!live && ps.length) { live = true; lit.classList.add('is-live'); haze.classList.add('is-live'); requestAnimationFrame(frame); }
-    }, { passive: true });
   }
 
   // hover preview that follows the pointer over the index rows
@@ -350,11 +306,11 @@
       const pk = document.createElement('li'); pk.className = 'peek'; pk.setAttribute('aria-hidden', 'true'); pk.innerHTML = '<img alt="" decoding="async">';
       list.appendChild(pk);
       const img = pk.firstChild; let px = 0, py = 0, tx = 0, ty = 0, on = false;
-      list.addEventListener('pointerover', e => { const a = e.target.closest('[data-peek]'); if (a && a.dataset.peek) { if (img.dataset.k !== a.dataset.peek) { img.dataset.k = a.dataset.peek; img.onerror = () => { img.onerror = null; img.src = a.dataset.peekFull; }; img.src = a.dataset.peek; } on = true; pk.classList.add('is-on'); } });
+      list.addEventListener('pointerover', e => { const a = e.target.closest('[data-peek]'); if (a && a.dataset.peek) { if (img.dataset.k !== a.dataset.peek) { img.dataset.k = a.dataset.peek; img.onerror = () => { img.onerror = null; img.src = a.dataset.peekFull; }; img.src = a.dataset.peek; } on = true; pk.classList.add('is-on'); go(); } });
       list.addEventListener('pointerleave', () => { on = false; pk.classList.remove('is-on'); });
       list.addEventListener('pointermove', e => { const r = list.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; }, { passive: true });
-      const run = () => { if (on) { px += (tx - px) * 0.12; py += (ty - py) * 0.12; pk.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0) rotate(${((tx - px) * 0.04).toFixed(2)}deg)`; } requestAnimationFrame(run); };
-      requestAnimationFrame(run);
+      let going = false; const go = () => { if (!going) { going = true; requestAnimationFrame(run); } };
+      const run = () => { if (!on) { going = false; return; } px += (tx - px) * 0.12; py += (ty - py) * 0.12; pk.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0) rotate(${((tx - px) * 0.04).toFixed(2)}deg)`; requestAnimationFrame(run); };
     });
   }
 
@@ -388,7 +344,7 @@
   document.addEventListener('click', e => {
     if (e.target.closest('[data-sound]')) { sfxOn = !sfxOn; try { localStorage.setItem(SFX_KEY, sfxOn ? 'on' : 'off'); } catch (err) {} $$('[data-sound]').forEach(b => { b.setAttribute('aria-pressed', String(sfxOn)); b.textContent = sfxOn ? 'Sound on' : 'Sound off'; }); if (sfxOn) sfx('click'); return; }
     if (e.target.closest('.seg button, .filters button, .views button')) sfx('tick');
-    else if (e.target.closest('a.btn, .nav a, .row__a, .feat, .pcard, .next__a')) sfx('click');
+    else if (e.target.closest('a.btn, .nav a, .row__a, .pj, .pcard, .next__a')) sfx('click');
   });
 
   // ── keyboard shortcuts: H W A C, ? for the list ──
@@ -488,7 +444,11 @@
       $$('a[data-peek]').forEach(a => a.dataset.peek && urls.add(a.dataset.peek));
       [...urls].filter(Boolean).slice(0, 40).forEach(u => { const im = new Image(); im.decoding = 'async'; im.src = u; });
     });
-    document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
+    // on the first scroll, move or key press, or a few seconds after loading if there is none
+    let t = 0; const evs = ['scroll', 'pointermove', 'touchstart', 'keydown'];
+    const first = () => { clearTimeout(t); evs.forEach(e => removeEventListener(e, first)); go(); };
+    const arm = () => { evs.forEach(e => addEventListener(e, first, { passive: true })); t = setTimeout(first, 4000); };
+    document.readyState === 'complete' ? arm() : addEventListener('load', arm, { once: true });
     if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
       const s = document.createElement('script'); s.type = 'speculationrules';
       s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/admin*' } }, { not: { href_matches: '/*.pdf' } }] }, eagerness: 'moderate' }] });
@@ -545,7 +505,7 @@
   let loaded = false;
   window.Site = {
     ready(fn) { if (!loaded) return void waiting.push(fn); fn(C); observe(); magnetic(); peek(); },
-    $, $$, esc, rich, bind, splitKind, linkLabel, ext, projectUrl, card, row, feature, projects, resultFor, disciplinesOf, DISCIPLINES, sfx,
+    $, $$, esc, rich, bind, splitKind, linkLabel, ext, projectUrl, card, row, pick, projects, resultFor, disciplinesOf, DISCIPLINES, sfx,
     observe, magnetic, lbOpen, reduced, fine, ARROW, yearFor, afterIntro, peek, safeHref, thumb, tImg,
   };
   // content can arrive before the page's own script has registered, so wait for the document first
@@ -554,6 +514,7 @@
     C = c; loaded = true;
     renderChrome();
     waiting.forEach(fn => { try { fn(C); } catch (e) { console.error(e); } });
+    document.body.classList.add('is-loaded');
     observe(); magnetic(); clocks(); videos(); peek(); onProg(); warm();
     // on touch screens a tap brings a film frame into colour; a second tap follows the link
     if (!fine) document.addEventListener('click', e => { const f = e.target.closest('.strip__f'); if (f && !f.classList.contains('is-color')) { e.preventDefault(); $$('.strip__f.is-color').forEach(x => x.classList.remove('is-color')); f.classList.add('is-color'); } });
@@ -563,7 +524,7 @@
       document.body.appendChild(d);
     }
   }).catch(err => {
-    console.error(err);
+    console.error(err); document.body.classList.add('is-loaded');
     main.insertAdjacentHTML('afterbegin', '<p class="wrap" style="padding:160px 0 40px">Content could not be loaded. Refresh the page to try again.</p>');
   });
 })();

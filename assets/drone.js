@@ -1,4 +1,4 @@
-/* The AERONEX airframe above the block diagram.
+/* AVION's airframe beside the notes, from the team's CAD model (assets/avion.glb).
    Studio-lit, physically based, soft shadow. It lifts off as its props spin up,
    idles with a slow turn, and when a chapter is active it eases to the pose that
    shows that chapter's parts; the section draws leader lines from the lit blocks
@@ -9,10 +9,10 @@ import { GLTFLoader } from '../vendor/three/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../vendor/three/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from '../vendor/three/jsm/environments/RoomEnvironment.js';
 
-// which named part each diagram block points at
+// which marker in the model each diagram block points at (named empties: at_camera, at_gps …)
 export const PART_OF = {
-  cam: 'Nose sensors', th: 'Camera gimbal', gps: 'Spine and tail', bat: 'Hull',
-  pi: 'Canopy', px: 'Hull trim', esc: 'Arm and motor front right', srv: 'Landing skids',
+  cam: 'at_camera', th: 'at_camera_mount', gps: 'at_gps', bat: 'at_rail_plate',
+  pi: 'at_shell', px: 'at_tray', esc: 'at_motor', srv: 'at_belly',
 };
 // pose per chapter: [yaw, pitch] — perception shows the nose, flight control the arms from above, autonomy the tail
 const POSES = [[0.55, 0.14], [-0.9, 0.42], [2.6, 0.12]];
@@ -27,6 +27,7 @@ export async function start(canvas, section) {
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.VSMShadowMap;
+  renderer.shadowMap.autoUpdate = false; // the soft shadow is refreshed every other frame: half the work, no visible difference
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -46,12 +47,13 @@ export async function start(canvas, section) {
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync('./assets/aeronex.glb');
+  const gltf = await loader.loadAsync('./assets/avion.glb');
   const drone = gltf.scene;
+  drone.rotation.y = Math.PI; // the CAD nose points away from the viewer; turn it to face them
   drone.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   const box = new THREE.Box3().setFromObject(drone);
   const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
-  const s = 4.5 / Math.max(size.x, size.z);
+  const s = 3.5 / Math.max(size.x, size.z); // the guards reach well past the motors, so leave room to turn
   const rig = new THREE.Group(), body = new THREE.Group();
   drone.position.sub(center); body.add(drone); body.scale.setScalar(s); rig.add(body); scene.add(rig);
   ground.position.y = -size.y * s / 2 - 0.9;
@@ -73,7 +75,7 @@ export async function start(canvas, section) {
   const norm = n => String(n || '').toLowerCase().replace(/[\s_]+/g, ' ').trim();
   const parts = {};
   drone.updateMatrixWorld(true);
-  drone.traverse(o => { const n = norm(o.name); for (const k in PART_OF) if (n === norm(PART_OF[k])) parts[k] = { o, c: o.worldToLocal(new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3())) }; });
+  drone.traverse(o => { const n = norm(o.name); for (const k in PART_OF) if (n === norm(PART_OF[k])) parts[k] = o; });
 
   let W = 1, H = 1;
   function resize() {
@@ -81,8 +83,9 @@ export async function start(canvas, section) {
     W = Math.max(1, r.width); H = Math.max(1, r.height);
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, degraded ? 1 : 1.5));
     renderer.setSize(W, H, false);
-    camera.aspect = W / H; camera.fov = W < 700 ? 34 : 26;
-    camera.position.set(0, 2.4, W < 700 ? 11.5 : 10.2); camera.lookAt(0, 0.2, 0);
+    camera.aspect = W / H; camera.fov = 26;
+    const near = W / H > 1.3 ? 0.84 : 1; // a wide, short frame (tablets and phones): come closer
+    camera.position.set(0, 2.4 * near, 10.2 * near); camera.lookAt(0, near < 1 ? -0.15 : 0.2, 0);
     camera.updateProjectionMatrix();
     if (!running) render(performance.now());
   }
@@ -92,7 +95,7 @@ export async function start(canvas, section) {
   section.addEventListener('pointerleave', () => { ptr.tx = ptr.ty = 0; });
 
   const sm = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
-  let started = 0, chapter = -1, yaw = -0.6, pitch = 0.1, idle = 0;
+  let tick = 0, started = 0, chapter = -1, yaw = -0.6, pitch = 0.1, idle = 0;
   const v = new THREE.Vector3(), bb = new THREE.Box3();
   function render(now) {
     if (!started) started = now;
@@ -103,19 +106,20 @@ export async function start(canvas, section) {
     if (chapter >= 0 && POSES[chapter]) { [ty, tp] = POSES[chapter]; } else { idle += 0.0035; ty = -0.6 + idle; tp = 0.12; }
     // shortest way round for the yaw
     let dy = ty - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-    yaw += dy * 0.045; pitch += (tp - pitch) * 0.05;
+    if (still) { yaw = ty; pitch = tp; } else { yaw += dy * 0.045; pitch += (tp - pitch) * 0.05; }
     rig.rotation.y = yaw + ptr.x * 0.16;
     rig.rotation.x = pitch + ptr.y * 0.05;
     rig.rotation.z = -ptr.x * 0.08;
     body.position.y = (1 - lift) * -0.5 + Math.sin(t * 1.4) * 0.05;
     for (const pr of props) pr.spinner.rotation.y += pr.dir * (0.02 + 0.5 * spin);
     ground.material.opacity = 0.1 * lift;
+    if (still || !(tick++ % (degraded ? 4 : 2))) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
   }
   // screen position (canvas px) of a block's part, or null
   function project(key) {
     const pt = parts[key]; if (!pt) return null;
-    v.copy(pt.c); pt.o.localToWorld(v); v.project(camera);
+    pt.getWorldPosition(v).project(camera);
     return { x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H };
   }
 
@@ -137,5 +141,5 @@ export async function start(canvas, section) {
   try { await renderer.compileAsync(scene, camera); } catch (e) {}
   update();
   section.classList.add('sys--drone');
-  return { project, setChapter(i) { chapter = i; }, get running() { return running; } };
+  return { project, setChapter(i) { chapter = i; if (still && started && i >= 0) requestAnimationFrame(render); }, get running() { return running; } };
 }

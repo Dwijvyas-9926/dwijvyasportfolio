@@ -57,7 +57,8 @@
         const g = el('g', { class: 'sys__lead' }, leads);
         L = made[s.k] = { g, path: el('path', { fill: 'none' }, g), ring: el('circle', { r: 9, class: 'sys__ring' }, g), dot: el('circle', { r: 3.5 }, g), t1: el('text', { class: 'sys__lt' }, g), t2: el('text', { class: 'sys__ls' }, g) };
       }
-      const side = s.x < cx ? -1 : 1, tx = Math.min(W - 12, Math.max(12, s.x)), ty = s.y;
+      const side = s.x < cx ? -1 : 1, room = 26 + TAGS[s.k][1].length * 7; // keep the whole tag inside the scene
+      const tx = Math.min(W - (side > 0 ? room : 12), Math.max(side < 0 ? room : 12, s.x)), ty = s.y;
       L.path.setAttribute('d', `M${s.p.x.toFixed(1)},${s.p.y.toFixed(1)} L${tx.toFixed(1)},${ty.toFixed(1)} h${(side * 14).toFixed(1)}`);
       L.dot.setAttribute('cx', s.p.x); L.dot.setAttribute('cy', s.p.y); L.ring.setAttribute('cx', s.p.x); L.ring.setAttribute('cy', s.p.y);
       const ax = tx + side * 20, anchor = side > 0 ? 'start' : 'end';

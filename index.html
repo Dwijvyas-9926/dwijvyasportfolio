@@ -28,13 +28,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
 <link rel="preload" href="./fonts/BarlowCondensed-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/Barlow-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./assets/portrait-hero.webp" as="image" fetchpriority="high">
-<link rel="preload" href="./fonts/Archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/portrait-hero.webp" imagesrcset="./assets/portrait-hero-720.webp 720w, ./assets/portrait-hero.webp 1123w" imagesizes="(max-width:800px) min(57svh, 512px), min(77svh, 913px)" as="image" fetchpriority="high">
+<link rel="preload" href="./fonts/Archivo-name.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/BenchMono-400.woff2" as="font" type="font/woff2" crossorigin>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
-<link rel="modulepreload" href="./vendor/three/three.module.min.js" fetchpriority="low">
-<link rel="modulepreload" href="./assets/drone.js" fetchpriority="low">
-<link rel="modulepreload" href="./vendor/three/jsm/loaders/GLTFLoader.js" fetchpriority="low">
 <script>window.__content=fetch("./content.json").then(function(r){return r.ok?r.json():null}).catch(function(){return null})</script>
 <link rel="stylesheet" href="./vendor/lenis/lenis.css">
 <link rel="stylesheet" href="./assets/site.css">
@@ -75,10 +72,20 @@
 <body data-page="home">
 <main id="main">
   <section class="hero pre" id="top" aria-labelledby="name">
-    <canvas id="blob" aria-hidden="true"></canvas>
+    <div class="craft" id="craft" aria-hidden="true">
+      <div class="craft__in">
+        <img class="craft__f" src="./assets/avion-frame.webp" srcset="./assets/avion-frame-1000.webp 1000w, ./assets/avion-frame.webp 1800w" sizes="(max-width:800px) 128vw, 104vh" width="1800" height="1800" alt="" decoding="async">
+        <div class="craft__lens"><img data-src="./assets/avion-colour.webp" width="1600" height="1600" alt="" decoding="async"></div>
+        <span class="craft__p craft__p--fl"><img src="./assets/avion-prop-l.webp" width="700" height="700" alt="" decoding="async"></span>
+        <span class="craft__p craft__p--fr"><img src="./assets/avion-prop-r.webp" width="700" height="700" alt="" decoding="async"></span>
+        <span class="craft__p craft__p--rl"><img src="./assets/avion-prop-r.webp" width="700" height="700" alt="" decoding="async"></span>
+        <span class="craft__p craft__p--rr"><img src="./assets/avion-prop-l.webp" width="700" height="700" alt="" decoding="async"></span>
+        <img class="craft__s" src="./assets/avion-shell.webp" width="360" height="580" alt="" decoding="async">
+      </div>
+    </div>
     <h1 class="hero__name" id="name" data-bind="name">Dwij Vyas</h1>
     <figure class="hero__portrait" id="heroPortrait">
-      <img src="./assets/portrait-hero.webp" width="1123" height="1230" alt="Dwij Vyas" fetchpriority="high" decoding="async">
+      <img src="./assets/portrait-hero.webp" srcset="./assets/portrait-hero-720.webp 720w, ./assets/portrait-hero.webp 1123w" sizes="(max-width:800px) min(57svh, 512px), min(77svh, 913px)" width="1123" height="1230" alt="Dwij Vyas" fetchpriority="high" decoding="async">
     </figure>
     <div class="hero__meta hero__meta--l">
       <dl class="plate"><div><dt class="mono">Discipline</dt><dd data-bind="discipline">Electronics &amp; Communication Engineering</dd></div><div><dt class="mono">Institution</dt><dd data-bind="institution"></dd></div></dl>
@@ -178,28 +185,27 @@
     <div class="strip__reel" data-bind="strip"></div>
   </section>
 
-  <section class="sect" aria-labelledby="work-h">
+  <section class="sect sel" id="work" aria-labelledby="work-h">
     <div class="wrap">
       <div class="shead">
-        <h2 class="rv" id="work-h"><span class="line"><span>Selected work</span></span></h2>
-        <p class="mono" data-bind="workMeta"></p>
+        <h2 class="h2" id="work-h">Selected work</h2>
+        <p>Each project says plainly how far it has got. A filled square means it exists and runs; an open one means it is not there yet.</p>
       </div>
-      <div data-bind="feature"></div>
-      <ol class="rows" data-bind="rows"></ol>
-      <div class="more"><a class="btn btn--primary" href="./work.html" data-bind="allBtn" data-magnetic>View all projects</a></div>
+      <div data-bind="lead"></div>
+      <div class="duo" data-bind="duo"></div>
+      <p class="more"><a class="btn btn--primary" href="./work.html" data-bind="allBtn">See all projects</a></p>
     </div>
   </section>
 </main>
 <script src="./vendor/lenis/lenis.min.js"></script>
 <script src="./assets/site.js"></script>
-<script src="./assets/blob.js" defer></script>
+<script src="./assets/craft.js" defer></script>
 <script src="./assets/scope.js" defer></script>
 <script src="./assets/system.js" defer></script>
 <script type="module">
 // the aircraft, its engine and model load only when the section approaches
 const sys = document.getElementById('sys');
 if (sys && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  // start as soon as the first screen has settled, so the aircraft is ready before you reach it;
   // on a data-saving connection, wait until the section is near
   let begun = false;
   const begin = async () => {
@@ -210,8 +216,15 @@ if (sys && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); begin(); } }, { rootMargin: '1200px 0px' });
   io.observe(sys);
   if (!(navigator.connection && navigator.connection.saveData)) {
-    const idle = window.requestIdleCallback || (f => setTimeout(f, 400));
-    Site.ready(() => Site.afterIntro(() => setTimeout(() => idle(begin, { timeout: 1200 }), 900)));
+    // the first scroll, move or key press starts it, in the next quiet moment, so it never competes
+    // with the page's own loading and is ready well before the section is reached
+    const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
+    const evs = ['scroll', 'pointermove', 'pointerdown', 'keydown', 'touchstart'];
+    let wait = 0;
+    // its files are fetched quietly once the page has settled
+    const fetchFiles = () => [['modulepreload', './vendor/three/three.module.min.js'], ['modulepreload', './vendor/three/jsm/loaders/GLTFLoader.js'], ['modulepreload', './assets/drone.js'], ['prefetch', './assets/avion.glb']].forEach(([rel, href]) => { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); });
+    const wake = () => { clearTimeout(wait); wait = setTimeout(() => { evs.forEach(e => removeEventListener(e, wake)); idle(begin, { timeout: 1500 }); }, 350); };
+    Site.ready(() => Site.afterIntro(() => { evs.forEach(e => addEventListener(e, wake, { passive: true })); setTimeout(() => idle(fetchFiles), 2500); }));
   }
 } else if (sys) sys.classList.add('sys--nodrone');
 </script>
@@ -222,7 +235,7 @@ if (sys && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   if (m) location.replace('./project.html?p=' + encodeURIComponent(m[1]));
 })();
 Site.ready(C => {
-  const { $, $$, esc, rich, bind, row, feature, projects, reduced, fine, yearFor, splitKind } = Site;
+  const { $, $$, esc, rich, bind, pick, projects, reduced, fine, yearFor, splitKind } = Site;
   const p = C.profile || {};
   const name = String(p.name || '').trim();
   let i = 0;
@@ -260,14 +273,13 @@ Site.ready(C => {
   ].filter(Boolean);
   bind('stats', stats.map(([v, l, d, dec], k) => `<div class="sheet__cell fade" style="--d:${k * 80}ms"><dt class="mono">${esc(l)}</dt><dd><b data-count="${esc(v)}" data-dec="${dec}">${esc(v)}</b><span>${esc(d)}</span></dd></div>`).join(''));
 
-  // selected work: a feature, then an index of the rest
-  bind('workMeta', `${ps.length} projects · 2024 — ${new Date().getFullYear()}`);
+  // selected work: one large project, then four more
   // the featured project (chosen in the editor) leads; the rest follow in their order
   const feat = ps.find(x => x.id === p.featured) || ps[0];
   const rest = ps.filter(x => x !== feat);
-  bind('feature', feat ? feature(feat) : '');
-  bind('rows', rest.slice(0, 4).map((x, k) => row(x, k + 2)).join(''));
-  bind('allBtn', `View all ${ps.length} projects`);
+  bind('lead', feat ? pick(feat, { lead: true }) : '');
+  bind('duo', rest.slice(0, 4).map(x => pick(x)).join(''));
+  bind('allBtn', `See all ${ps.length} projects`);
   const uavP = ps.filter(x => /avion|terra/i.test(x.title));
   bind('uavLinks', uavP.map(x => `<a class="btn btn--ghost btn--sm" href="${Site.projectUrl(x.id)}">${esc(x.title)} case study</a>`).join(''));
   bind('vbandLede', esc(`${ps.length} systems so far, each one designed, built and tested by hand.`));
@@ -284,13 +296,16 @@ Site.ready(C => {
   const words = $$('.w', st);
   const hp = { x: 0, tx: 0 }; let lastN = 0;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  function onScroll() {
+  function heroShift() {
     const y = scrollY;
     if (!reduced && y < innerHeight * 1.3) {
       heroName.style.transform = `translate3d(${(-hp.x * 16).toFixed(1)}px, ${(y * 0.42).toFixed(1)}px, 0)`;
       heroImg.style.transform = `translate3d(${(hp.x * 10).toFixed(1)}px, ${(y * 0.14).toFixed(1)}px, 0) scale(${(1 - Math.min(y / innerHeight, 1) * 0.04).toFixed(4)})`;
       heroFoot.style.opacity = (1 - clamp(y / (innerHeight * 0.3))).toFixed(3);
     }
+  }
+  function onScroll() {
+    heroShift();
     const r = st.getBoundingClientRect();
     const q = clamp((innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.35));
     const n = Math.round(q * words.length);
@@ -307,10 +322,11 @@ Site.ready(C => {
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
   if (fine && !reduced) {
-    stage.addEventListener('pointermove', e => { hp.tx = (e.clientX / innerWidth) * 2 - 1; });
-    stage.addEventListener('pointerleave', () => { hp.tx = 0; });
-    const drift = () => { const d = hp.tx - hp.x; if (Math.abs(d) > 0.001) { hp.x += d * 0.08; onScroll(); } requestAnimationFrame(drift); };
-    requestAnimationFrame(drift);
+    let drifting = false;
+    const drift = () => { const d = hp.tx - hp.x; if (Math.abs(d) > 0.001) { hp.x += d * 0.08; heroShift(); requestAnimationFrame(drift); } else drifting = false; };
+    const go = x => { hp.tx = x; if (!drifting) { drifting = true; requestAnimationFrame(drift); } };
+    stage.addEventListener('pointermove', e => go((e.clientX / innerWidth) * 2 - 1), { passive: true });
+    stage.addEventListener('pointerleave', () => go(0));
   }
   onScroll();
   Site.afterIntro(() => { stage.classList.remove('pre'); stage.classList.add('go'); });

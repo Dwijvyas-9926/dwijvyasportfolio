@@ -194,7 +194,8 @@
           "image": null,
           "text": "A ground station sends commands to a real aircraft, so safety is designed in. Commands go only to ArduCopter and wait for the aircraft to confirm each one; motor tests need a props-off confirmation; a lost link hands over to the aircraft's own failsafe. The MAVLink parser was written from scratch and validates the checksum of every frame. More than 780 unit tests cover the code, and 39 flight tests run against ArduPilot's own simulator on ArduCopter 4.6 and 4.7. AERONEX has been connected to a physical Pixhawk 2.4.8, and release 0.3.7 is available to download."
         }
-      ]
+      ],
+      "status": "Released"
     },
     {
       "id": "avion",
@@ -277,7 +278,8 @@
           "image": 2
         }
       ],
-      "linkLabel": "Open documentation"
+      "linkLabel": "Open documentation",
+      "status": "Built and flown"
     },
     {
       "id": "f405",
@@ -385,7 +387,8 @@
           "image": 8,
           "text": "A wiring guide covers the board in a quad-X with ELRS, GPS, buzzer and LED strip, and a staged bring-up checklist takes the first board from a short-circuit check through USB DFU, flashing and gyro alignment to a first hover. The project is complete as a design and not yet built: no board has been powered on. Its V1 limitations are documented, and V2 is planned to add reverse-polarity protection, wider power tracks, SWD pads, blackbox flash and a current sensor."
         }
-      ]
+      ],
+      "status": "Designed, not yet powered on"
     },
     {
       "id": "terravis",
@@ -430,7 +433,8 @@
         }
       ],
       "linkLabel": "Open documentation",
-      "chapters": []
+      "chapters": [],
+      "status": "Prototype, flown"
     },
     {
       "id": "cpu",
@@ -560,7 +564,8 @@
           "text": "The finished unit adds, subtracts, ANDs and ORs two 4-bit numbers, compares them, and shows every result in binary on LEDs and in decimal on the 7-segment display. The modular layout meant each unit could be tested on its own before it joined the bus. Its limits are a 4-bit data width, control words set by hand rather than stored, and the care needed in timing between setting the switches and pulsing the clock. The next steps follow from those limits: EEPROM or flash memory to hold microcode, a program counter and instruction decoder so the machine sequences itself, an 8-bit datapath, a multiplexed display and a UART link to a computer."
         }
       ],
-      "year": "2025"
+      "year": "2025",
+      "status": "Built and working"
     },
     {
       "id": "pmt9zekyv",
@@ -702,7 +707,8 @@
           "text": "I prototyped DoseGuard with my team, then presented and defended it before an international audience at the Summer University. It is deployed as a static site that anyone can open and try. DoseGuard is decision support, not certification: every dose figure is illustrative guidance that requires facility-specific dose mapping under ISO/ASTM 51204, and it is not a substitute for a qualified Radiation Protection Officer."
         }
       ],
-      "year": "2026"
+      "year": "2026",
+      "status": "Live web app"
     },
     {
       "id": "chatbot",
@@ -741,7 +747,8 @@
         }
       ],
       "linkLabel": "Open documentation",
-      "chapters": []
+      "chapters": [],
+      "status": "Prototype"
     },
     {
       "id": "cnc",

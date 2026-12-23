@@ -33,11 +33,11 @@ The site is plain HTML, CSS and JavaScript with no build step and no framework. 
 ├── assets/
 │   ├── site.css            the design system
 │   ├── site.js             shared behaviour: content loading, header, contact, lists, cursor, sound, shortcuts
-│   ├── blob.js             hero glass shader (WebGL)
+│   ├── craft.js            hero drawing of AVION, layered, follows the cursor
 │   ├── scope.js            modulator: oscilloscope and audio
 │   ├── drone.js            AVION airframe scene (three.js)
 │   ├── system.js           chapter stepping and part callouts for the airframe
-│   ├── aeronex.glb         airframe model
+│   ├── avion.glb           airframe model, from the team's CAD
 │   ├── img/                project photographs (WebP, max 1280 px wide)
 │   │   └── thumb/          720 px versions for lists, the film strip and hover previews
 │   ├── video/              background footage
@@ -89,7 +89,7 @@ Vercel project `dwijvyasportfolio`, connected to this repository with no framewo
 - Every animation has a still alternative under `prefers-reduced-motion`.
 - `content.json` (about 16 KB) is requested while the HTML is still parsing, so text appears within the first second.
 - Lists, the film strip and hover previews use 720 px thumbnails; images further down the page are fetched in the background once the first screen has settled, so they are already there when you scroll to them.
-- The 3D engine and airframe model download at low priority from the start and are compiled before the section is reached.
+- The 3D engine and airframe model download once the page has settled and start after the first scroll or cursor move, before the section is reached.
 - WebGL scenes pause when off-screen and step down in quality, then to a still frame, on slow devices.
 - Fonts, libraries, images and video are served with long cache lifetimes; the next page is prefetched when a link is hovered.
 - Keyboard: `H` home, `W` work, `A` about, `C` contact, `R` résumé, `?` for the list.
