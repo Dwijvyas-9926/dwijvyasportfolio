@@ -16,7 +16,6 @@
   // what each chapter points at, and what the tag says
   const TAGS = {
     cam: ['RealSense D455', 'depth + RGB, 30 fps'],
-    th:  ['Thermal camera', 'search and rescue'],
     pi:  ['Raspberry Pi 4', 'OpenCV · DroneKit · Python'],
     px:  ['Pixhawk 2.4.8', 'ArduPilot attitude loop'],
     gps: ['GPS / IMU', 'position and attitude'],
@@ -24,7 +23,7 @@
     srv: ['Payload hook', 'servo release'],
     bat: ['4S LiPo', '14.8 V power rail'],
   };
-  const CHAPTERS = [['cam', 'th', 'pi'], ['px', 'gps', 'esc', 'bat'], ['pi', 'px', 'srv']];
+  const CHAPTERS = [['cam', 'pi'], ['px', 'gps', 'esc', 'bat'], ['pi', 'px', 'srv']];
 
   let active = -1;
   function setChapter(i) {

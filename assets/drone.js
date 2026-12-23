@@ -11,7 +11,7 @@ import { RoomEnvironment } from '../vendor/three/jsm/environments/RoomEnvironmen
 
 // which marker in the model each diagram block points at (named empties: at_camera, at_gps …)
 export const PART_OF = {
-  cam: 'at_camera', th: 'at_camera_mount', gps: 'at_gps', bat: 'at_rail_plate',
+  cam: 'at_camera', gps: 'at_gps', bat: 'at_rail_plate',
   pi: 'at_shell', px: 'at_tray', esc: 'at_motor', srv: 'at_belly',
 };
 // pose per chapter: [yaw, pitch] — perception shows the nose, flight control the arms from above, autonomy the tail
