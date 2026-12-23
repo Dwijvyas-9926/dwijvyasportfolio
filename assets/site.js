@@ -158,14 +158,36 @@
     <section class="contact" id="contact" aria-labelledby="contact-h">
       <img class="vbg contact__v" src="./assets/video/assembly.jpg" alt="" loading="lazy" decoding="async" aria-hidden="true">
       <div class="wrap">
-        <h2 class="contact__h rv" id="contact-h"><span class="line"><span>Let’s build</span></span><span class="line"><span>something real.</span></span></h2>
-        <p class="contact__intro" data-bind="contactIntro"></p>
-        <div class="contact__cta">
-          <a class="btn btn--accent" data-bind="mailBtn" href="mailto:dwijgvyas@gmail.com">Email me</a>
-          <button class="btn btn--ghost" type="button" data-copy aria-live="polite">Copy address</button>
-          <a class="btn btn--ghost" href="./resume.html">See my résumé</a>
+        <div class="contact__grid">
+          <div class="contact__head">
+            <h2 class="contact__h rv" id="contact-h"><span class="line"><span>Let’s build</span></span><span class="line"><span>something real.</span></span></h2>
+            <p class="contact__intro" data-bind="contactIntro"></p>
+          </div>
+          <form class="note" id="note" novalidate aria-labelledby="note-h">
+            <div class="note__body">
+              <h3 class="note__h" id="note-h">Send me a message</h3>
+              <div class="note__row"><span class="note__k">To</span><span class="note__to" data-bind="noteTo"></span></div>
+              <div class="note__row"><label class="note__k" for="n-name">Name</label><div><input id="n-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="n-name-e"><p class="note__e" id="n-name-e"></p></div></div>
+              <div class="note__row"><label class="note__k" for="n-email">Email</label><div><input id="n-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" required aria-describedby="n-email-e"><p class="note__e" id="n-email-e"></p></div></div>
+              <fieldset class="note__row note__row--about"><legend class="note__k">About</legend><div class="note__opts">
+                <label><input type="radio" name="about" value="Internship" checked><span>Internship</span></label><label><input type="radio" name="about" value="Project"><span>Project</span></label><label><input type="radio" name="about" value="Something else"><span>Something else</span></label>
+              </div></fieldset>
+              <div class="note__row note__row--msg"><label class="note__k" for="n-msg">Message</label><div><textarea id="n-msg" name="message" rows="5" maxlength="3000" required aria-describedby="n-msg-e" data-lenis-prevent></textarea><p class="note__e" id="n-msg-e"></p></div></div>
+              <input class="note__hp" name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <div class="note__wire" aria-hidden="true"><svg viewBox="0 0 512 20" preserveAspectRatio="none"><path d="M0,16H512"/></svg><span class="mono"></span></div>
+              <div class="note__end">
+                <button class="btn btn--accent" type="submit">Send message</button>
+                <p class="note__by">Delivered to my inbox by FormSubmit.</p>
+              </div>
+              <div class="note__fail" role="alert"></div>
+            </div>
+            <div class="note__done" role="status" tabindex="-1" hidden></div>
+          </form>
+          <div class="contact__side">
+            <div class="clinks" data-bind="clinks"></div>
+            <a class="btn btn--ghost" href="./resume.html">See my résumé</a>
+          </div>
         </div>
-        <div class="clinks" data-bind="clinks"></div>
         <footer class="foot">
           <span data-bind="copyright">© Dwij Vyas</span>
           <span><span data-bind="place"></span> · <span data-clock></span></span>
@@ -222,18 +244,18 @@
     const name = String(p.name || '').trim();
     bind('mark', esc(name));
     if (p.availability) bind('status', /internship/i.test(p.availability) ? 'Open to internships' : 'Open to work');
-    bind('contactIntro', esc(p.availability ? `${p.availability}. Email is the quickest way to reach me.` : 'Email is the quickest way to reach me.'));
+    bind('contactIntro', esc(p.availability ? `${p.availability}. Write to me here, or use any of the links.` : 'Write to me here, or use any of the links.'));
     bind('copyright', `© ${new Date().getFullYear()} ${esc(name)}`);
     bind('place', esc(p.location || ''));
     bind('wordmark', `${esc(name)}<span>.</span>`);
     const K = { email: 'Email', linkedin: 'LinkedIn', phone: 'Phone', github: 'GitHub' };
     const mail = (C.contact || []).find(c => /^mailto:/i.test(c.href || ''));
-    const mb = $('[data-bind="mailBtn"]'); if (mail && mb) mb.href = safeHref(mail.href);
+    bind('noteTo', esc(name));
     bind('clinks', (C.contact || []).map(c => `
-      <a class="clink" href="${esc(safeHref(c.href))}"${ext(c.href)}>
+      <div class="crow"><a class="clink" href="${esc(safeHref(c.href))}"${ext(c.href)}>
         <small>${esc(K[c.id] || K[c.icon] || c.id || '')}</small>
         <span>${esc(/^https?:/i.test(c.href) && /linkedin|github/i.test(c.href) ? c.href.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '') : c.label)}</span>
-      </a>`).join(''));
+      </a>${c === mail ? '<button class="crow__copy" type="button" data-copy aria-live="polite">Copy address</button>' : ''}</div>`).join(''));
   }
 
   // ── behaviour ────────────────────────────────────────────────────────
@@ -367,6 +389,62 @@
     try { await navigator.clipboard.writeText(addr); b.textContent = 'Copied'; } catch (err) { b.textContent = addr; }
     setTimeout(() => { b.textContent = 'Copy address'; }, 1800);
   });
+
+  // the message form: posts to FormSubmit, which emails it to the address in content.json.
+  // Nothing is shown as sent unless the service says so; if it fails, the text stays and can be
+  // sent from the visitor's own email app instead.
+  const note = $('#note');
+  if (note) {
+    const F = { name: note.elements.name, email: note.elements.email, message: note.elements.message };
+    const btn = $('[type="submit"]', note), fail = $('.note__fail', note), done = $('.note__done', note), body = $('.note__body', note);
+    const wire = $('.note__wire path', note), bits = $('.note__wire span', note);
+    const to = () => { const m = (C && C.contact || []).find(c => /^mailto:/i.test(c.href || '')); return m ? m.href.replace(/^mailto:/i, '').split('?')[0] : ''; };
+    const wrong = {
+      name: v => v ? '' : 'Please add your name.',
+      email: v => !v ? 'Please add your email so I can reply.' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'That address looks incomplete.',
+      message: v => v ? '' : 'Please write a message.',
+    };
+    const check = k => {
+      const m = wrong[k](F[k].value.trim());
+      $(`#${F[k].id}-e`).textContent = m; F[k].setAttribute('aria-invalid', String(!!m)); return !m;
+    };
+    Object.keys(F).forEach(k => F[k].addEventListener('input', () => { if (F[k].getAttribute('aria-invalid') === 'true') check(k); }));
+    // the line above the button is the message itself: its last eight letters, bit by bit
+    F.message.addEventListener('input', () => {
+      const t = F.message.value, B = [...t.slice(-8)].map(ch => (ch.codePointAt(0) & 255).toString(2).padStart(8, '0'));
+      let d = 'M0,16', x = 0; B.join('').split('').forEach(b => { d += `V${b === '1' ? 4 : 16}`; x += 8; d += `H${x}`; });
+      wire.setAttribute('d', d + 'V16H512');
+      const last = t.slice(-1); bits.textContent = last.trim() ? `${last} = ${B[B.length - 1]}` : '';
+    });
+    const subject = () => `${note.elements.about.value}: message from ${F.name.value.trim()}`;
+    const say = why => {
+      const href = `mailto:${to()}?subject=${encodeURIComponent(subject())}&body=${encodeURIComponent(F.message.value.trim() + '\n\n' + F.name.value.trim())}`;
+      fail.innerHTML = `<p>${esc(why)} Your message is still here.</p><a class="btn btn--ghost btn--sm" href="${esc(safeHref(href))}">Send it from your email app</a>`;
+    };
+    let busy = false;
+    note.addEventListener('submit', async e => {
+      e.preventDefault(); if (busy) return;
+      fail.textContent = '';
+      const bad = Object.keys(F).filter(k => !check(k)); if (bad.length) { F[bad[0]].focus(); return; }
+      busy = true; btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Sending…'; note.classList.add('is-sending');
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
+      try {
+        const v = { name: F.name.value.trim(), email: F.email.value.trim(), about: note.elements.about.value, message: F.message.value.trim() };
+        const r = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(to())}`, {
+          method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ ...v, _subject: subject(), _replyto: v.email, _template: 'table', _captcha: 'false', _honey: note.elements._honey.value }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && String(j.success) === 'true') {
+          done.innerHTML = `<h3 class="note__h">Message sent.</h3><p>Thank you, ${esc(v.name)}. It is on its way to my inbox. My reply will come to ${esc(v.email)}.</p><button class="btn btn--ghost btn--sm" type="button" data-again>Write another</button>`;
+          body.inert = true; note.classList.add('is-sent'); done.hidden = false; done.focus({ preventScroll: true });
+          F.message.value = ''; F.message.dispatchEvent(new Event('input'));
+        } else say(/activat/i.test(j.message || '') ? 'This form is waiting for its owner to activate it, using the link just emailed to them.' : 'That did not go through.');
+      } catch (err) { say('That did not go through.'); }
+      clearTimeout(timer); busy = false; btn.removeAttribute('aria-disabled'); btn.textContent = 'Send message'; note.classList.remove('is-sending');
+    });
+    note.addEventListener('click', e => { if (!e.target.closest('[data-again]')) return; body.inert = false; note.classList.remove('is-sent'); done.hidden = true; F.message.focus({ preventScroll: true }); });
+  }
 
   document.addEventListener('click', e => { if (e.target.closest('[data-keys]')) { const h = $('#keys'); h.hidden = !h.hidden; } else if (e.target.closest('#keys')) { $('#keys').hidden = true; } });
   // sound switch reflects the stored choice

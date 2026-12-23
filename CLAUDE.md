@@ -16,6 +16,10 @@ Every push to `main` goes live in about a minute. Any other branch gets a previe
 - `Dwij_Vyas_Resume.pdf` (rebuilt automatically by `.github/workflows/resume.yml`; locally: `python3 tools/build_resume.py`), `og-image.jpg`, `favicon.ico` + `assets/favicon-*.png`, `robots.txt`, `sitemap.xml`.
 - `README.md` (for people, with `docs/home.jpg`), `CREDITS.md` (third-party licences), `tools/` (résumé builder and its fonts), `.vercelignore` (keeps these out of the deployment).
 
+## Message form
+- The contact block on every page holds a message form (`.note`, in `contactBlock()` and the "message form" part of `site.js`). It posts to FormSubmit (`https://formsubmit.co/ajax/<address>`), which emails the message to the `mailto:` address in `content.json`. There is no key or account; FormSubmit asks the owner of the address to activate the form once, by email. Changing the address in `/admin` changes where messages go and needs a new activation.
+- It shows "Message sent." only when the service confirms it. On any failure the text stays and a link opens it in the visitor's own email app. Keep both.
+
 ## Performance rules
 - Every page starts `window.__content = fetch('./content.json')` in its `<head>`; `assets/site.js` waits for it and for DOMContentLoaded before rendering. Keep both.
 - No `backdrop-filter` and no always-running CSS animation on full-screen layers. Cursor-driven loops (`craft.js`, the cursor dot, the hero parallax) stop as soon as they settle; keep it that way.

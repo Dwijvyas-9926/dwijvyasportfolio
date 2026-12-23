@@ -443,23 +443,74 @@ body[data-page="project"] .contact{margin-top:0}
 .contact::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--ink) 0%,rgba(17,18,20,.6) 50%,rgba(17,18,20,.85) 100%),radial-gradient(700px circle at 0% 100%,rgba(240,86,39,.18) 0%,transparent 65%)}
 .contact>.wrap,.contact>.wordmark{position:relative;z-index:1}
 
-.contact__h{font:600 clamp(60px,9vw,150px)/.86 var(--cond);letter-spacing:-.015em;text-align:center}
-.contact__intro{margin:var(--s3) auto 0;font-size:19px;color:rgba(255,255,255,.7);max-width:30em;text-align:center}
-.contact__cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:var(--s5)}
-.contact .btn--ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35);min-width:160px}
+.contact__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-areas:"head note" "side note";grid-template-rows:auto 1fr;column-gap:clamp(40px,6vw,96px);row-gap:var(--s5);margin-bottom:clamp(64px,7vw,96px)}
+.contact__head{grid-area:head}
+.contact__side{grid-area:side;align-self:end}
+.contact__h{font:600 clamp(56px,6.7vw,108px)/.9 var(--cond);letter-spacing:-.015em}
+.contact__h .line{padding-bottom:.22em;margin-bottom:-.22em}
+.contact__intro{margin-top:var(--s3);text-wrap:balance;font-size:19px;color:rgba(255,255,255,.72);max-width:27em}
+.contact .btn--ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
 .contact .btn--ghost:hover{box-shadow:inset 0 0 0 1.5px #fff}
-.clinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:var(--s7);border-top:1px solid rgba(255,255,255,.16)}
-.clink{padding:var(--s3) var(--s3) var(--s3) 0;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16)}
-.clink small{display:block;font-size:var(--t-small);color:rgba(255,255,255,.55)}
-.clink span{display:block;margin-top:6px;font:500 clamp(22px,2vw,28px)/1.2 var(--cond);overflow-wrap:anywhere;transition:color .2s}
+.clinks{border-top:1px solid rgba(255,255,255,.16);margin-bottom:var(--s4)}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);border-bottom:1px solid rgba(255,255,255,.16)}
+.clink{flex:1;min-width:0;display:grid;grid-template-columns:88px minmax(0,1fr);align-items:baseline;padding:14px 0;text-decoration:none}
+.clink small{font-size:var(--t-small);color:rgba(255,255,255,.6)}
+.clink span{font:500 23px/1.25 var(--cond);overflow-wrap:anywhere;transition:color .2s}
 .clink:hover span{color:var(--accent)}
+.crow__copy{flex:none;min-height:44px;font-size:var(--t-small);color:rgba(255,255,255,.6);text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:.25em;transition:color .2s}
+.crow__copy:hover{color:#fff}
+
+/* the message form, set like a letter: who it is to, who it is from, then the text */
+.note{grid-area:note;position:relative;align-self:start;background:var(--bg);color:var(--ink);border-radius:var(--radius);padding:clamp(24px,2.8vw,40px)}
+.note__h{font:600 clamp(30px,2.6vw,38px)/1 var(--cond);margin-bottom:var(--s3)}
+.note__row{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:baseline;border:0;border-top:1px solid var(--line-2);padding:0;margin:0;min-width:0;position:relative}
+.note__k{font-size:var(--t-small);color:var(--ink-2);padding:15px 0;transition:color .2s}
+.note__to{padding:15px 0;font-weight:500;overflow-wrap:anywhere}
+.note input:not([type="radio"]),.note textarea{display:block;width:100%;border:0;border-radius:0;background:none;color:inherit;font:400 18px/1.5 var(--sans);padding:13px 0;outline:0;appearance:none}
+.note textarea{resize:vertical;min-height:136px}
+.note__row::before{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s cubic-bezier(.2,.7,.1,1)}
+.note__row:focus-within::before{transform:none}
+.note__row:focus-within .note__k{color:var(--ink)}
+.note__e{font-size:var(--t-small);color:#A8321A;font-weight:500}
+.note__e:not(:empty){padding-bottom:12px}
+.note__row--about .note__k{float:left}
+.note__opts{display:flex;flex-wrap:wrap;gap:8px;padding:9px 0}
+.note__opts label{position:relative;cursor:pointer}
+.note__opts input{position:absolute;inset:0;opacity:0;margin:0;cursor:inherit}
+.note__opts span{display:block;font-size:15px;font-weight:500;line-height:20px;padding:8px 14px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line-2);transition:background-color .2s,color .2s}
+.note__opts label:hover span{box-shadow:inset 0 0 0 1px var(--ink)}
+.note__opts input:checked+span{background:var(--ink);color:#fff;box-shadow:none}
+.note__opts input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.note__hp{position:absolute!important;left:-9999px;width:1px!important;height:1px;opacity:0}
+.note__wire{position:relative;height:20px;margin-top:4px}
+.note__wire svg{display:block;width:100%;height:20px;overflow:visible}
+.note__wire path{fill:none;stroke:var(--ink);stroke-width:1.25;vector-effect:non-scaling-stroke;opacity:.55}
+.note__wire span{position:absolute;right:0;bottom:22px;font-size:var(--t-label);color:var(--ink-2);background:var(--bg);padding-left:8px;pointer-events:none}
+.note.is-sending .note__wire path{stroke:var(--accent);opacity:1}
+.note.is-sending .note__wire svg{animation:noteSend 1s linear infinite}
+@keyframes noteSend{from{clip-path:inset(-4px 100% -4px 0)}60%{clip-path:inset(-4px 0 -4px 0)}to{clip-path:inset(-4px 0 -4px 100%)}}
+.note__end{display:flex;flex-wrap:wrap;align-items:center;gap:12px var(--s3);margin-top:var(--s3)}
+.note__end .btn{min-width:168px}
+.note__by{font-size:var(--t-small);color:var(--ink-2)}
+.note .btn--ghost{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line-2)}
+.note .btn--ghost:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.note__fail:not(:empty){margin-top:var(--s3);padding-top:var(--s2);border-top:1px solid var(--line-2)}
+.note__fail .btn{margin-top:12px}
+.note.is-sent .note__body{visibility:hidden}
+.note__done{position:absolute;inset:0;padding:clamp(24px,2.8vw,40px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;outline:0}
+.note__done[hidden]{display:none}
+.note__done .note__h{font-size:clamp(44px,4.4vw,68px);margin-bottom:var(--s2)}
+.note__done p{max-width:26em;overflow-wrap:anywhere}
+.note__done .btn{margin-top:var(--s4)}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s2);padding:var(--s3) 0;font-size:var(--t-small);color:rgba(255,255,255,.55)}
 .foot nav{display:flex;gap:var(--s3)}
 .foot a{text-decoration:none}
 .foot a:hover{color:#fff}
 .wordmark{font-family:"Archivo Name","Archivo",var(--sans);font-weight:850;font-stretch:125%;font-size:14.2vw;line-height:.82;letter-spacing:-.05em;text-transform:uppercase;white-space:nowrap;text-align:center;margin:var(--s4) 0 0;padding-bottom:.04em;user-select:none;color:rgba(255,255,255,.92)}
 .wordmark span{color:var(--accent)}
-@media (max-width:800px){.clinks{grid-template-columns:1fr}}
+@media (max-width:900px){.contact__grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "note" "side";grid-template-rows:none}.contact__side{align-self:auto}}
+@media (max-width:480px){.note__row{grid-template-columns:70px minmax(0,1fr)}.clink{grid-template-columns:76px minmax(0,1fr)}.clink span{font-size:21px}.note__end .btn{width:100%}}
+@media (max-width:360px){.clink{grid-template-columns:minmax(0,1fr);gap:2px}}
 
 /* ── lightbox ───────────────────────────────────────────── */
 .lb{position:fixed;inset:0;z-index:80;background:rgba(10,10,12,.95);display:none;align-items:center;justify-content:center;flex-direction:column;padding:64px 88px 28px;color:#fff}
@@ -485,7 +536,7 @@ body.is-locked{overflow:hidden}
   .sys{height:auto}.sys__stage{position:relative;height:auto}
 }
 @media print{
-  .hdr,.hero__cta,.lb,.wordmark,.contact__cta,.strip,.grain,.cur,.prog,.craft,.boot{display:none!important}
+  .hdr,.hero__cta,.lb,.wordmark,.note,.crow__copy,.strip,.grain,.cur,.prog,.craft,.boot{display:none!important}
   .hero{height:auto;min-height:0}.hero__portrait,.hero::after{display:none}
   .hero__name,.hero__foot,.hero__meta{position:static;padding:12px 0}
   body,.contact{background:#fff;color:#000}
