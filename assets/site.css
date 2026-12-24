@@ -526,7 +526,8 @@ body[data-page="project"] .contact{margin-top:0}
 @media (max-width:700px){.lb{padding:64px 12px 28px}.lb__nav{top:auto;bottom:20px;transform:none}}
 
 body.is-locked{overflow:hidden}
-.draft{position:fixed;left:16px;bottom:16px;z-index:50;background:var(--ink);color:#fff;font-size:14px;padding:10px 14px;border-radius:10px}
+.draft button{margin-left:8px;padding:4px 0;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:.25em}
+.draft{position:fixed;left:16px;bottom:16px;max-width:calc(100% - 32px);z-index:50;background:var(--ink);color:#fff;font-size:14px;padding:10px 14px;border-radius:10px}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01ms!important;animation:none!important}

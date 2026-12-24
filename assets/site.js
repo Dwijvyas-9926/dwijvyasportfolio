@@ -10,12 +10,21 @@
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const page = document.body.dataset.page || 'home';
 
-  // ── content: 1. unpublished /admin draft, 2. cloud row, 3. content.json ──
+  // ── content: 1. unpublished /admin draft (only in a tab the editor opened), 2. cloud row, 3. content.json ──
   const DRAFT_KEY = 'dwij.portfolio.content.v1';
   const valid = c => c && typeof c === 'object' && c.profile && Array.isArray(c.projects);
+  // the editor opens the site with ?draft=1; that tab keeps showing the draft from page to page, every other visit is live
+  const DRAFT_TAB = 'dwij.portfolio.draftview';
+  const draftView = (() => {
+    const u = new URL(location.href); const asked = u.searchParams.has('draft');
+    try {
+      if (asked) { sessionStorage.setItem(DRAFT_TAB, '1'); u.searchParams.delete('draft'); u.searchParams.delete('v'); history.replaceState(null, '', u); }
+      return sessionStorage.getItem(DRAFT_TAB) === '1';
+    } catch (e) { return asked; }
+  })();
   async function loadContent() {
     try {
-      const raw = localStorage.getItem(DRAFT_KEY);
+      const raw = draftView && localStorage.getItem(DRAFT_KEY);
       if (raw) { const c = JSON.parse(raw); if (valid(c)) return { c, draft: true }; }
     } catch (e) {}
     const cloud = window.PORTFOLIO_CLOUD || {};
@@ -598,7 +607,8 @@
     if (!fine) document.addEventListener('click', e => { const f = e.target.closest('.strip__f'); if (f && !f.classList.contains('is-color')) { e.preventDefault(); $$('.strip__f.is-color').forEach(x => x.classList.remove('is-color')); f.classList.add('is-color'); } });
     if (draft) {
       const d = document.createElement('p'); d.className = 'draft';
-      d.textContent = 'Showing your unpublished draft from the editor';
+      d.innerHTML = 'Showing your unpublished draft from the editor <button type="button">See the live site</button>';
+      d.querySelector('button').addEventListener('click', () => { try { sessionStorage.removeItem(DRAFT_TAB); } catch (e) {} location.reload(); });
       document.body.appendChild(d);
     }
   }).catch(err => {
