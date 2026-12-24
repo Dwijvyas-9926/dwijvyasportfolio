@@ -137,7 +137,64 @@
       "title": "Embedded Systems Intern — Modsonic Instruments",
       "emphasis": "",
       "note": "Modsonic Instruments Mfg. Co. (P) Ltd, Vallabh Vidyanagar. Built embedded firmware (C, AVR128DA48) for Modsonic's ultrasonic thickness gauges — upgraded the display/keypad interface to SPI TFT and capacitive touch, and developed an I²C LCD driver for the next-gen hardware.",
-      "link": null
+      "link": null,
+      "details": [
+        {
+          "label": "Worked with",
+          "value": "Research and development team",
+          "link": null
+        },
+        {
+          "label": "Project 1",
+          "value": "Colour display and touch keypad for an ultrasonic thickness gauge, with the original measurement calculations kept unchanged",
+          "link": null
+        },
+        {
+          "label": "Project 2",
+          "value": "Driver for a four-digit LCD, written for the next version of the gauge",
+          "link": null
+        },
+        {
+          "label": "Tested",
+          "value": "Thickness readings checked against calibration blocks of known thickness",
+          "link": null
+        },
+        {
+          "label": "Tools",
+          "value": "C, AVR128DA48, MPLAB X, SPI and I²C",
+          "link": null
+        }
+      ],
+      "report": {
+        "src": "./assets/docs/modsonic-internship-2026-report.pdf",
+        "title": "Internship report",
+        "note": "The wiring, firmware and test results for both display projects.",
+        "size": "PDF, 44 pages, 0.9 MB",
+        "cover": "./assets/img/modsonic-report-cover.webp"
+      },
+      "images": [
+        {
+          "src": "./assets/img/modsonic-1.webp",
+          "caption": "At Modsonic Instruments",
+          "alt": "Standing with folded arms on the paved drive in front of the white Modsonic building",
+          "w": 1080,
+          "h": 1440
+        },
+        {
+          "src": "./assets/img/modsonic-2.webp",
+          "caption": "The new colour display and touch keypad wired to the gauge board for testing",
+          "alt": "A green circuit board joined by many coloured wires to a small colour screen showing 00:19 and a blue touch keypad",
+          "w": 730,
+          "h": 713
+        },
+        {
+          "src": "./assets/img/modsonic-3.webp",
+          "caption": "The four-digit LCD and its driver on a prototype board",
+          "alt": "A segment LCD and a red AVR development board mounted on a green prototype board",
+          "w": 917,
+          "h": 615
+        }
+      ]
     },
     {
       "id": "robofest6",
@@ -146,16 +203,82 @@
       "title": "ROBOFEST Gujarat 6.0 Hackathon",
       "emphasis": "Finalist",
       "note": "AVION, our autonomous disaster-relief delivery drone, reached the finals of India's biggest robotics hackathon, organised by GUJCOST at RAC Bhavnagar.",
-      "link": "https://github.com/Dwijvyas-9926/AVION"
+      "link": "https://github.com/Dwijvyas-9926/AVION",
+      "details": [
+        {
+          "label": "Project",
+          "value": "AVION, an autonomous disaster-relief drone",
+          "link": "./project.html?p=avion"
+        },
+        {
+          "label": "Airframe",
+          "value": "Carbon-fibre tube with 3D-printed joints, made in-house",
+          "link": null
+        },
+        {
+          "label": "Flight system",
+          "value": "Pixhawk autopilot, Raspberry Pi 4 and Intel RealSense D455 depth camera",
+          "link": null
+        }
+      ],
+      "images": [
+        {
+          "src": "./assets/img/avion-2.webp",
+          "caption": "AVION and its ground station at the hackathon",
+          "alt": "A screen showing the AVION mission beside the drone on an exhibition table",
+          "w": 1280,
+          "h": 720
+        },
+        {
+          "src": "./assets/img/avion-1.webp",
+          "caption": "AVION on the test field",
+          "alt": "A quadcopter with a white and blue body and yellow feet, standing on grass",
+          "w": 1080,
+          "h": 810
+        }
+      ]
     },
     {
       "id": "robofest",
       "kind": "Recognition",
-      "when": "2025",
+      "when": "2026",
       "title": "Robofest Gujarat 5.0",
       "emphasis": "Finalist",
       "note": "TerraAvis, a hybrid drone–tank rescue robot, reached the state finals.",
-      "link": null
+      "link": null,
+      "details": [
+        {
+          "label": "Grand Finale",
+          "value": "20 to 23 March 2026, Gujarat Science City, Ahmedabad",
+          "link": null
+        },
+        {
+          "label": "Project",
+          "value": "TerraAvis, a hybrid drone–tank rescue robot",
+          "link": "./project.html?p=terravis"
+        },
+        {
+          "label": "Built with",
+          "value": "Quadcopter frame over a wheeled ground drive, Pixhawk autopilot and Raspberry Pi",
+          "link": null
+        }
+      ],
+      "images": [
+        {
+          "src": "./assets/img/robofest5-1.webp",
+          "caption": "TerraAvis at the Robofest Gujarat 5.0 Grand Finale",
+          "alt": "A person in a purple team shirt holding the wheeled drone up in front of the Robofest Gujarat 5.0 Grand Finale banner",
+          "w": 1040,
+          "h": 780
+        },
+        {
+          "src": "./assets/img/robofest5-2.webp",
+          "caption": "The team with TerraAvis at the Grand Finale",
+          "alt": "Six people in purple team shirts standing in front of the Grand Finale banner, with the wheeled drone on the grass before them",
+          "w": 898,
+          "h": 802
+        }
+      ]
     }
   ],
   "projects": [
