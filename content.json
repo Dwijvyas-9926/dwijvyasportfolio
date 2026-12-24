@@ -57,7 +57,78 @@
       "title": "Summer University — Ural Federal University",
       "emphasis": "Team lead",
       "note": "Selected for URFU's international Summer University in Yekaterinburg, Russia, where I led our HackAtom team in building DoseGuard, a standards-grounded irradiation decision engine. Prototyped, presented and defended the work in an international academic setting.",
-      "link": null
+      "link": null,
+      "details": [
+        {
+          "label": "Dates",
+          "value": "6 to 19 July 2026",
+          "link": null
+        },
+        {
+          "label": "Track",
+          "value": "Information Technologies and Artificial Intelligence (Computer Science)",
+          "link": null
+        },
+        {
+          "label": "Studied",
+          "value": "Machine learning in Python: data collection and analysis, regression, classification, clustering, time series, recommender systems and MLOps",
+          "link": null
+        },
+        {
+          "label": "Project",
+          "value": "DoseGuard, defended before an expert panel",
+          "link": "./project.html?p=pmt9zekyv"
+        },
+        {
+          "label": "Visits",
+          "value": "INNOPROM industrial trade fair and Sberbank Technologies",
+          "link": null
+        }
+      ],
+      "report": {
+        "src": "./assets/docs/urfu-summer-university-2026-report.pdf",
+        "title": "Internship report",
+        "note": "A day-by-day record of the two weeks, the machine learning covered and the DoseGuard project.",
+        "size": "PDF, 45 pages, 2.8 MB",
+        "cover": "./assets/img/urfu-report-cover.webp"
+      },
+      "images": [
+        {
+          "src": "./assets/img/urfu-1.webp",
+          "caption": "With fellow participants after the certificate award. Photo: Rodion Narudinov, UrFU photo club",
+          "alt": "Dwij Vyas, left, and three fellow participants holding their Summer University certificates",
+          "w": 1280,
+          "h": 854
+        },
+        {
+          "src": "./assets/img/urfu-2.webp",
+          "caption": "The main building of Ural Federal University, Yekaterinburg",
+          "alt": "A grey neoclassical university building with eight white columns, behind beds of yellow and red flowers",
+          "w": 1080,
+          "h": 1440
+        },
+        {
+          "src": "./assets/img/urfu-3.webp",
+          "caption": "Aircraft engines at the UMMC museum, Verkhnyaya Pyshma",
+          "alt": "Jet engines on stands inside a glass-roofed museum hall",
+          "w": 1080,
+          "h": 1440
+        },
+        {
+          "src": "./assets/img/urfu-4.webp",
+          "caption": "The “nuclear briefcase” on display at the Boris Yeltsin Presidential Center",
+          "alt": "An open black briefcase with a small screen and coloured buttons in a museum case",
+          "w": 1280,
+          "h": 960
+        },
+        {
+          "src": "./assets/img/urfu-5.webp",
+          "caption": "Wooden houses on one of the cultural visits in the Ural region",
+          "alt": "Wooden houses with green roofs at the edge of a birch forest",
+          "w": 1080,
+          "h": 1440
+        }
+      ]
     },
     {
       "id": "mmta942gg",

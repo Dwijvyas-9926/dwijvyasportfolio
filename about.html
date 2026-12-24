@@ -134,6 +134,19 @@ Site.ready(C => {
       ${m ? `<span class="edu__score"><b>${esc(m[1])}${m[2] === '%' ? '%' : ''}</b><span class="mono">${esc(/CPI/i.test(score) ? 'CPI' + (m[2] && m[2] !== '%' ? ' ' + m[2].replace(/\s/g, '') : '') : 'Score')}</span></span>` : ''}</li>`;
   }).join(''));
 
+  // an entry can carry facts, a report (PDF) and photos
+  const facts = m => (m.details || []).length ? `<dl class="efacts">${m.details.map(d => `<div><dt>${esc(d.label)}</dt><dd>${d.link ? `<a href="${esc(Site.safeHref(d.link))}"${ext(d.link)}>${esc(d.value)}</a>` : esc(d.value)}</dd></div>`).join('')}</dl>` : '';
+  const report = r => r && r.src ? `<a class="report" href="${esc(Site.safeHref(r.src))}" target="_blank" rel="noopener">
+      ${r.cover ? `<img src="${esc(r.cover)}" alt="" width="480" height="679" loading="lazy" decoding="async">` : ''}
+      <span class="report__t"><b>${esc(r.title || 'Report')}</b>${r.note ? `<span>${esc(r.note)}</span>` : ''}<span class="report__go">Read the report</span>${r.size ? `<small>${esc(r.size)}</small>` : ''}</span></a>` : '';
+  // photos sit in rows of equal height, uncropped: each takes width in proportion to its shape
+  const shots = m => {
+    const rows = []; let sum = 9;
+    (m.images || []).forEach((im, i) => { const r = im.w && im.h ? im.w / im.h : 4 / 3; if (sum >= 2.2) { rows.push([]); sum = 0; } sum += r; rows[rows.length - 1].push([im, i, r]); });
+    return rows.length ? `<div class="shots">${rows.map(row => `<div class="shots__row">${row.map(([im, i, r]) => `<figure style="--r:${r.toFixed(4)}"><button type="button" data-shot="${esc(m.id)}" data-i="${i}" aria-label="Enlarge photo: ${esc(im.caption || m.title)}"><img src="${esc(Site.thumb(im.src))}" data-full="${esc(im.src)}" onerror="this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.full" ${Site.thumb(im.src) !== im.src && im.w ? `srcset="${esc(Site.thumb(im.src))} 720w, ${esc(im.src)} ${+im.w}w" sizes="(max-width:700px) 90vw, ${Math.round(r / row.reduce((s, x) => s + x[2], 0) * 1000)}px"` : ''} alt="${esc(im.alt || im.caption || '')}" loading="lazy" decoding="async"></button>${im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ''}</figure>`).join('')}</div>`).join('')}</div>` : '';
+  };
+  const more = m => { const f = facts(m), r = report(m.report); return (f || r ? `<div class="entry__more${f && r ? ' entry__more--2' : ''}">${f}${r}</div>` : '') + shots(m); };
+
   // experience & recognition: a trace with solder-pad nodes
   const ms = (C.milestones || []).slice();
   const years = [...new Set(ms.map(m => String(m.when || '').trim()))].sort((a, b) => b.localeCompare(a));
@@ -145,8 +158,10 @@ Site.ready(C => {
           <h3>${esc(m.title)}</h3>
           ${m.note ? `<p>${esc(m.note)}</p>` : ''}
           ${m.link ? `<a class="link" href="${esc(Site.safeHref(m.link))}"${ext(m.link)}>${linkLabel(m.link)}</a>` : ''}
+          ${more(m)}
         </article>`).join('')}
     </div></div>`).join(''));
+  $('#tl').addEventListener('click', e => { const b = e.target.closest('[data-shot]'); if (!b) return; const m = ms.find(x => x.id === b.dataset.shot); if (m) Site.lbOpen(m.images, +b.dataset.i); });
   // the trace fills in as you scroll through it
   const tl = $('#tl');
   const fill = () => { const r = tl.getBoundingClientRect(); const q = Math.min(1, Math.max(0, (innerHeight * 0.7 - r.top) / r.height)); tl.style.setProperty('--fill-h', (reduced ? 100 : q * 100).toFixed(1) + '%'); };
