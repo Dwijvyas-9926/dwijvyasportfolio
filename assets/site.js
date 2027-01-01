@@ -198,7 +198,7 @@
           </div>
         </div>
         <footer class="foot">
-          <span data-bind="copyright">© Dwij Vyas</span>
+          <span data-bind="copyright">© Dwij Vyas. All rights reserved.</span>
           <span><span data-bind="place"></span> · <span data-clock></span></span>
           <nav aria-label="Footer"><a href="./">Home</a><a href="./work.html">Work</a><a href="./about.html">About</a><a href="./resume.html">Résumé</a></nav>
           <span class="foot__tools"><button type="button" data-sound aria-pressed="true">Sound on</button><button type="button" data-keys aria-controls="keys">Keys ?</button><span class="mono">v3 — Nov 2026</span></span>
@@ -254,7 +254,7 @@
     bind('mark', esc(name));
     if (p.availability) bind('status', /internship/i.test(p.availability) ? 'Open to internships' : 'Open to work');
     bind('contactIntro', esc(p.availability ? `${p.availability}. Write to me here, or use any of the links.` : 'Write to me here, or use any of the links.'));
-    bind('copyright', `© ${new Date().getFullYear()} ${esc(name)}`);
+    bind('copyright', `© ${new Date().getFullYear()} ${esc(name)}. All rights reserved.`);
     bind('place', esc(p.location || ''));
     bind('wordmark', `${esc(name)}<span>.</span>`);
     const K = { email: 'Email', linkedin: 'LinkedIn', phone: 'Phone', github: 'GitHub' };

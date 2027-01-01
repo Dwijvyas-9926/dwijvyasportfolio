@@ -16,7 +16,7 @@ Every push to `main` goes live in about a minute. Any other branch gets a previe
 - `vercel.json` — clean URLs, security headers, `no-cache` on `content.json`, `noindex` on `/admin.html`. Keep these.
   Scripts and styles in `assets/` are revalidated on every load (`max-age=0`), so a fix reaches everyone at once. The `?v=2` on them in the pages cleared copies cached under the older rule; there is no need to raise it.
 - `Dwij_Vyas_Resume.pdf` (rebuilt automatically by `.github/workflows/resume.yml`; locally: `python3 tools/build_resume.py`), `og-image.jpg`, `favicon.ico` + `assets/favicon-*.png`, `robots.txt`, `sitemap.xml`.
-- `README.md` (for people, with `docs/home.jpg`), `CREDITS.md` (third-party licences), `tools/` (résumé builder and its fonts), `.vercelignore` (keeps these out of the deployment).
+- `README.md` (for people, with `docs/home.jpg`), `CREDITS.md` (third-party licences), `LICENSE` (copyright notice: all rights reserved, not open source), `tools/` (résumé builder and its fonts), `.vercelignore` (keeps these out of the deployment).
 
 ## Message form
 - The contact block on every page holds a message form (`.note`, in `contactBlock()` and the "message form" part of `site.js`). It posts to `api/message.js`, a Vercel function on the same site, which emails the message through Resend to the `mailto:` address in `content.json`.

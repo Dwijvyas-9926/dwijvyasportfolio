@@ -1,6 +1,6 @@
 # Credits
 
-Third-party material used by this site, with its licence. Everything not listed here — text, photographs, project material and the airframe model — is © Dwij Vyas, all rights reserved.
+Third-party material used by this site, with its licence. Everything not listed here is covered by the copyright notice in [LICENSE](LICENSE).
 
 ## Software
 

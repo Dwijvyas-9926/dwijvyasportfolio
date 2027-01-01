@@ -99,4 +99,8 @@ Vercel project `dwijvyasportfolio`, connected to this repository with no framewo
 
 Third-party code, fonts and footage are listed with their licences in [CREDITS.md](CREDITS.md).
 
-All other content (text, photographs, project material and the airframe model) © Dwij Vyas. All rights reserved.
+## Copyright
+
+© 2026–2027 Dwij Vyas. All rights reserved.
+
+This repository is public to read, but it is not open source. Please do not copy or reuse the website's design, code, text, photographs or project material without permission. Team and third-party work stays with its owners. The full notice is in [LICENSE](LICENSE).
